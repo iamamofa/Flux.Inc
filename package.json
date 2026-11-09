@@ -1,0 +1,20 @@
+{
+  "name": "flux-cloudflare",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "node --check cloudflare/worker.js && wrangler deploy --dry-run --containers-rollout=none --outdir .wrangler/dry-run"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "0.3.7"
+  },
+  "devDependencies": {
+    "wrangler": "4.158.0"
+  }
+}

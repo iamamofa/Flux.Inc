@@ -2,6 +2,7 @@ from datetime import time, timedelta
 from django.contrib.auth.models import User
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.files.base import ContentFile
 from django.forms import ValidationError
 from django.utils import timezone
 from django.utils.functional import cached_property
@@ -13,6 +14,7 @@ from django.utils.http import urlencode
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 import os
+import io
 from email.mime.image import MIMEImage
 import uuid
 from PIL import Image
@@ -87,26 +89,26 @@ class UserApplication(models.Model):
             except ObjectDoesNotExist:
                 pass
 
-        super().save(*args, **kwargs)
-
-        # Process image only if it's a new image or being updated
+        # Optimize new uploads before storage saves them. Remote storage such as R2
+        # exposes file objects rather than a local filesystem path.
         try:
-            # Resize and optimize image after saving
-            img_path = self.id_image.path
-            img = Image.open(img_path)
+            if self.id_image and not self.id_image._committed:
+                with Image.open(self.id_image) as original:
+                    image_format = original.format
+                    img = original.copy()
 
-            # Convert to RGB if RGBA
-            if img.mode in ('RGBA', 'LA'):
-                background = Image.new('RGB', img.size, (255, 255, 255))
-                background.paste(img, mask=img.split()[-1])
-                img = background
+                # Flatten transparency onto white before resizing.
+                if img.mode in ('RGBA', 'LA'):
+                    background = Image.new('RGB', img.size, (255, 255, 255))
+                    background.paste(img, mask=img.split()[-1])
+                    img = background
 
-            # Resize maintaning aspect ratio
-            max_size = (800, 800)
-            img.thumbnail(max_size, Image.LANCZOS)
-
-            # Save with optimized quality
-            img.save(img_path, quality=70, optimize=True)
+                img.thumbnail((800, 800), Image.LANCZOS)
+                optimized = io.BytesIO()
+                img.save(optimized, format=image_format, quality=70, optimize=True)
+                self.id_image = ContentFile(
+                    optimized.getvalue(), name=self.id_image.name
+                )
         except Exception as e:
             security_logger.error(
                     "Image processing failed",
@@ -117,10 +119,14 @@ class UserApplication(models.Model):
             )
             print(f"Image processing failed: {e}")
 
+        super().save(*args, **kwargs)
+
 
 @receiver(post_save, sender=UserApplication)
-def send_approval_email(sender, instance, created, **kwargs):
+def send_approval_email(sender, instance, created, raw=False, **kwargs):
     """Send approval email when application is approved"""
+    if raw:
+        return
     if instance.is_approved and not getattr(instance, '_approval_email_sent', False):
         subject = 'Application Approved'
         recipient_list = [instance.email]
@@ -333,9 +339,9 @@ class LowStockEmailDelivery(models.Model):
 
 
 @receiver(post_save, sender=User)
-def create_user_profile(sender, instance, created, **kwargs):
+def create_user_profile(sender, instance, created, raw=False, **kwargs):
     """Create a profile when a new user is created"""
-    if created:
+    if created and not raw:
         UserProfile.objects.create(user=instance)
 
 

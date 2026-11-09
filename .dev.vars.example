@@ -1,0 +1,13 @@
+# Cloudflare secrets. Copy to .dev.vars and replace every placeholder.
+# Upload with: npx wrangler secret bulk .dev.vars
+# Ordinary configuration (hostname, bucket name, DEBUG) lives in wrangler.toml.
+FLUX_SECRET_KEY="replace-me"
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/neondb?sslmode=require"
+R2_ACCOUNT_ID="replace-with-your-cloudflare-account-id"
+R2_ACCESS_KEY_ID="replace-with-your-r2-access-key-id"
+R2_SECRET_ACCESS_KEY="replace-with-your-r2-secret-access-key"
+
+# Optional SMTP credentials for application email. Uncomment and fill as needed.
+# FLUX_EMAIL_USER=""
+# FLUX_EMAIL_PASSWORD=""
+# FLUX_FROM_EMAIL=""

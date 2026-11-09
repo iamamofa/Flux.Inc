@@ -123,6 +123,12 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
+!.env.example
+.dev.vars*
+!.dev.vars.example
+node_modules/
+.wrangler/
 .venv
 env/
 venv/

@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 
 from pathlib import Path
 import os
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -33,7 +35,6 @@ def env_bool(name, default):
 DEBUG = env_bool('FLUX_DEBUG', True)
 SECRET_KEY = os.environ.get('FLUX_SECRET_KEY', 'flux-development-only-not-for-production')
 if not DEBUG and SECRET_KEY == 'flux-development-only-not-for-production':
-    from django.core.exceptions import ImproperlyConfigured
     raise ImproperlyConfigured('FLUX_SECRET_KEY is required when FLUX_DEBUG=false')
 
 SITE_URL = os.getenv('FLUX_SITE_URL', 'http://127.0.0.1:8000').rstrip('/')
@@ -64,13 +65,13 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
     'inventory.middleware.FriendlyErrorMiddleware',
 ]
 
@@ -120,6 +121,10 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+if os.getenv('DATABASE_URL'):
+    DATABASES['default'] = dj_database_url.parse(
+        os.environ['DATABASE_URL'], conn_max_age=60, conn_health_checks=True,
+    )
 
 
 # Password validation
@@ -159,6 +164,38 @@ USE_TZ = True
 STATIC_URL = '/static/'
 MEDIA_URL = '/images/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# Local development keeps filesystem uploads. Cloudflare uses a private R2 bucket
+# and signed URLs, including for identity images and safety documents.
+FLUX_MEDIA_STORAGE = os.getenv('FLUX_MEDIA_STORAGE', 'filesystem').strip().lower()
+if FLUX_MEDIA_STORAGE == 'r2':
+    required_r2_variables = (
+        'R2_ACCOUNT_ID', 'R2_BUCKET_NAME', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY',
+    )
+    missing_r2_variables = [name for name in required_r2_variables if not os.getenv(name)]
+    if missing_r2_variables:
+        raise ImproperlyConfigured(
+            'R2 storage requires: ' + ', '.join(missing_r2_variables)
+        )
+    DEFAULT_FILE_STORAGE = 'storages.backends.s3.S3Storage'
+    AWS_S3_ENDPOINT_URL = f'https://{os.environ["R2_ACCOUNT_ID"]}.r2.cloudflarestorage.com'
+    AWS_STORAGE_BUCKET_NAME = os.environ['R2_BUCKET_NAME']
+    AWS_ACCESS_KEY_ID = os.environ['R2_ACCESS_KEY_ID']
+    AWS_SECRET_ACCESS_KEY = os.environ['R2_SECRET_ACCESS_KEY']
+    AWS_S3_REGION_NAME = 'auto'
+    AWS_S3_SIGNATURE_VERSION = 's3v4'
+    AWS_S3_ADDRESSING_STYLE = 'path'
+    AWS_DEFAULT_ACL = None
+    AWS_QUERYSTRING_AUTH = True
+    AWS_QUERYSTRING_EXPIRE = 3600
+    AWS_S3_FILE_OVERWRITE = False
+elif FLUX_MEDIA_STORAGE != 'filesystem':
+    raise ImproperlyConfigured('FLUX_MEDIA_STORAGE must be filesystem or r2')
+
+# ClamAV needs a separately provided daemon; it is opt-in for local and container
+# deployments. File validation still runs when virus scanning is disabled.
+CLAMAV_ENABLED = env_bool('FLUX_CLAMAV_ENABLED', False)
+CLAMAV_SOCKET = os.getenv('FLUX_CLAMAV_SOCKET', '/var/run/clamav/clamd.ctl')
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_DIRS = [

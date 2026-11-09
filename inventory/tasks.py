@@ -18,13 +18,12 @@ def scan_file_for_viruses(msds_id):
 
     try:
         cd = pyclamd.ClamdUnixSocket(settings.CLAMAV_SOCKET)
-        file_path = msds.file.path
-
-        scan_result = cd.scan_file(file_path)
+        with msds.file.open('rb') as uploaded_file:
+            scan_result = cd.scan_stream(uploaded_file)
         if scan_result is None:
             msds.scan_result = 'clean'
         else:
-            virus = scan_result.get(file_path, 'Unknown virus')
+            virus = scan_result.get('stream', 'Unknown virus')
             msds.scan_result = 'infected'
             logger.warning(f"Virus found in MSDS file {msds_id}: {virus}")
 

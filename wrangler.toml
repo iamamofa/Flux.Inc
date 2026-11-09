@@ -1,0 +1,31 @@
+# Django runs in a Linux container so transactions and native Python packages work.
+# See docs/cloudflare-deployment.md before deploying.
+name = "flux"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-11-09"
+workers_dev = true
+
+[observability]
+enabled = true
+
+[vars]
+FLUX_DEBUG = "false"
+FLUX_ALLOWED_HOSTS = "flux.justiceoheneamofa.workers.dev"
+FLUX_CSRF_TRUSTED_ORIGINS = "https://flux.justiceoheneamofa.workers.dev"
+FLUX_SITE_URL = "https://flux.justiceoheneamofa.workers.dev"
+FLUX_TRUST_PROXY = "true"
+FLUX_MEDIA_STORAGE = "r2"
+R2_BUCKET_NAME = "flux-media"
+
+[[containers]]
+class_name = "FluxContainer"
+image = "./Dockerfile"
+max_instances = 1
+
+[[durable_objects.bindings]]
+name = "FLUX_CONTAINER"
+class_name = "FluxContainer"
+
+[exports.FluxContainer]
+type = "durable-object"
+storage = "sqlite"

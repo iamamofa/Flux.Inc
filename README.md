@@ -306,6 +306,11 @@ Never commit real credentials or secrets. The `.env` file is excluded from Git; 
 
 ## Security and deployment
 
+For Cloudflare, use the configured **Containers + PostgreSQL + private R2** setup.
+Follow the [Cloudflare deployment guide](docs/cloudflare-deployment.md) for hosted
+PostgreSQL setup, secrets, migrations, and deployment to
+`https://flux.justiceoheneamofa.workers.dev/`.
+
 **Do not deploy this project publicly using development defaults.** Before a live deployment:
 
 - Set `FLUX_DEBUG=false` and configure a new, randomly generated `FLUX_SECRET_KEY`.
