@@ -14,15 +14,25 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from .utils.msds_validation import validate_file_size
+from .email_policy import validate_organization_email
+from .registration_verification import require_verified_registration_email
 import random
 import string
 import uuid
 
 
-# Centralized email validation
-def validate_noguchi_email(email):
-    if not email.endswith("@noguchi.ug.edu.gh"):
-        raise ValidationError("Only Noguchi's email domains are allowed.")
+class RegistrationEmailForm(forms.Form):
+    email = forms.EmailField(
+        label='Organization email', max_length=254,
+        widget=forms.EmailInput(attrs={'autocomplete': 'email', 'autofocus': True}),
+        help_text='Use your work, university, research institute, or organization email.',
+    )
+
+    def clean_email(self):
+        email = validate_organization_email(self.cleaned_data['email'])
+        if User.objects.filter(email__iexact=email).exists():
+            raise ValidationError('This email is already registered. Sign in or reset your password.')
+        return email
 
 
 # Centralized username generation
@@ -103,16 +113,18 @@ class EquipmentForm(forms.ModelForm):
         )
 class UserApplicationForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
+        self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
         self.fields['id_image'].widget.attrs.update({'data-preserve-file': 'true'})
 
     def clean_email(self):
-        email = self.cleaned_data.get('email')
+        email = self.cleaned_data['email'].strip().lower()
 
-        if UserApplication.objects.filter(email=email).exists():
+        if UserApplication.objects.filter(email__iexact=email).exists():
             raise ValidationError('This email is already in use. Please use a different email.')
 
-        validate_noguchi_email(email)
+        email = validate_organization_email(email)
+        require_verified_registration_email(self.request, 'application', email)
 
         return email
 
@@ -122,7 +134,7 @@ class UserApplicationForm(forms.ModelForm):
 
 
 class ProjectManagerSignUpForm(UserCreationForm):
-    email = forms.EmailField(max_length=254, help_text='Required. Enter a valid email address.')
+    email = forms.EmailField(max_length=254, help_text='Your verified organization email address.')
     first_name = forms.CharField(max_length=30)
     last_name = forms.CharField(max_length=30)
     project_name = forms.CharField(max_length=255)
@@ -142,10 +154,11 @@ class ProjectManagerSignUpForm(UserCreationForm):
         return project_name
 
     def clean_email(self):
-        email = self.cleaned_data['email']
-        if User.objects.filter(email=email).exists():
+        email = self.cleaned_data['email'].strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('This email is already in use. Please use a different email.')
-        validate_noguchi_email(email)
+        email = validate_organization_email(email)
+        require_verified_registration_email(self.request, 'manager', email)
         return email
 
     def save(self, commit=True):
@@ -160,7 +173,7 @@ class ProjectManagerSignUpForm(UserCreationForm):
 
 
 class EditorMemberSignUpForm(UserCreationForm):
-    email = forms.EmailField(max_length=254, help_text='Required. Enter a valid email address.')
+    email = forms.EmailField(max_length=254, help_text='Your verified organization email address.')
     first_name = forms.CharField(max_length=30)
     last_name = forms.CharField(max_length=30)
     # pm_email = forms.EmailField(max_length=254, help_text='Required. Enter a valid email address.')
@@ -174,12 +187,13 @@ class EditorMemberSignUpForm(UserCreationForm):
         super().__init__(*args, **kwargs)
 
     def clean_email(self):
-        email = self.cleaned_data.get('email')
+        email = self.cleaned_data['email'].strip().lower()
 
-        if User.objects.filter(email=email).exists():
+        if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('This email is already in use. Please use a different email.')
 
-        validate_noguchi_email(email)
+        email = validate_organization_email(email)
+        require_verified_registration_email(self.request, 'researcher', email)
 
         return email
 

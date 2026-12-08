@@ -1,0 +1,12 @@
+{% extends 'inventory/account/base_registration_email.html' %}
+{% block title %}Check your organization inbox{% endblock %}
+{% block progress %}<span class="is-complete">01 &nbsp; Your email</span><span class="is-current" aria-current="step">02 &nbsp; Verify inbox</span><span>03 &nbsp; Your details</span>{% endblock %}
+{% block recovery_content %}
+<p class="entry-eyebrow form-eyebrow">ONE LINK BEFORE YOUR NEXT CHAPTER</p>
+<h2>Check your<br>work inbox<span>.</span></h2>
+<p class="entry-intro">Open the email from Flux, follow the link, and confirm your email. Then you can complete your registration.</p>
+<div class="recovery-note"><span class="note-number">01</span><div><strong>Your link is valid for 30 minutes.</strong><p>It can only be confirmed once. Check spam or junk if you don’t see it.</p></div></div>
+<div class="recovery-note"><span class="note-number">02</span><div><strong>No email yet?</strong><p>Wait a minute before requesting another link, or check the address you entered.</p></div></div>
+<a class="entry-submit" href="{% url registration_route %}"><span>Request another link</span><span aria-hidden="true">→</span></a>
+<div class="researcher-link"><span>Already have an account?</span><a href="{% url 'login' %}">Sign in <span aria-hidden="true">↗</span></a></div>
+{% endblock %}

@@ -1417,7 +1417,10 @@ class WorkspacePageWorkflowTests(TestCase):
                 response = self.client.get(reverse(route))
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, '<h1')
-                self.assertContains(response, 'flux_pages.css')
+                stylesheet = 'flux_recovery.css' if route in {
+                    'register_user', 'register_project_manager', 'user_application',
+                } else 'flux_pages.css'
+                self.assertContains(response, stylesheet)
         response = self.client.post(reverse('login'), {'email': 'remember@example.invalid', 'password': 'incorrect'})
         self.assertContains(response, 'Invalid credentials.')
         self.assertContains(response, 'value="remember@example.invalid"')

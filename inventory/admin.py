@@ -10,6 +10,7 @@ from .models import (
     Consumable,
     Equipment,
     Log,
+    LoginEmailNotification,
     LowStockEmailDelivery,
     MSDSFile,
     MSDSSection,
@@ -54,6 +55,14 @@ class BorrowingRecordAdmin(admin.ModelAdmin):
 
     def get_readonly_fields(self, request, obj=None):
         return tuple(field.name for field in self.model._meta.fields)
+
+
+@admin.register(LoginEmailNotification)
+class LoginEmailNotificationAdmin(BorrowingRecordAdmin):
+    list_display = ('username', 'occurred_at', 'device_label', 'new_context', 'sent_at', 'attempt_count')
+    list_filter = ('new_context', 'account_area')
+    search_fields = ('id', 'username', 'recipient_email')
+    date_hierarchy = 'occurred_at'
 
 
 class BorrowLoanEventInline(admin.TabularInline):

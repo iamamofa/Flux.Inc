@@ -1,0 +1,45 @@
+{% extends 'inventory/emails/base.html' %}
+{% block title %}Your Flux sign-in receipt{% endblock %}
+{% block preheader %}A successful sign-in to your Flux account. Here’s when and how it happened.{% endblock %}
+{% block eyebrow %}YOUR ACCOUNT. IN THE KNOW.{% endblock %}
+{% block heading %}You’re in.<br><span style="color:#ffad78;">We’ve got you.</span>{% endblock %}
+{% block subtitle %}Your personal sign-in receipt from Flux.{% endblock %}
+{% block category %}Account security{% endblock %}
+{% block content %}
+<p style="margin:0 0 18px;font-size:16px;line-height:1.7;color:#1d1d1f;">Hi {{ receipt.display_name }},</p>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.8;color:#55555f;">Your account signed in to <strong>{{ receipt.account_area }}</strong>. Here’s your sign-in receipt.{% if receipt.first_sign_in %} This is the first receipt we’ve recorded for your account.{% endif %}</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px;border:1px solid #d7e6d7;border-radius:10px;background:#f0f7ef;">
+<tr><td style="padding:15px 18px;font-size:12px;font-weight:700;color:#35633b;">&#10003; &nbsp; SUCCESSFUL SIGN-IN</td><td align="right" style="padding:15px 18px;font-size:10px;color:#54765a;">REF {{ reference }}</td></tr>
+</table>
+{% if receipt.new_context %}
+<div style="padding:17px 18px;margin:0 0 24px;background:#fff5e8;border:1px solid #efdbbc;border-radius:10px;">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;color:#8a521c;">Some sign-in details look new.</p>
+<p style="margin:0;font-size:12px;line-height:1.8;color:#805e3a;">We haven’t recorded this combination of browser and connection for your account before. A browser update, VPN, or a different network can explain it.</p>
+</div>
+{% endif %}
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;background:#f7f7f9;border:1px solid #e9e9ed;border-radius:12px;">
+<tr><td colspan="2" style="padding:20px;border-bottom:1px solid #e4e4e9;">
+<p style="margin:0 0 8px;font-size:10px;font-weight:700;letter-spacing:1.3px;color:#64646d;">SIGNED IN AT</p>
+<p style="margin:0;font-size:14px;font-weight:700;line-height:1.7;color:#1d1d1f;">{{ time_display }}</p>
+<p style="margin:5px 0 0;font-size:11px;line-height:1.7;color:#73737c;overflow-wrap:anywhere;">{{ receipt.time_zone }}</p>
+</td></tr>
+<tr><td colspan="2" style="padding:20px;border-bottom:1px solid #e4e4e9;">
+<p style="margin:0 0 8px;font-size:10px;font-weight:700;letter-spacing:1.3px;color:#64646d;">BROWSER &amp; DEVICE</p>
+<p style="margin:0;font-size:14px;font-weight:700;line-height:1.7;color:#1d1d1f;">{{ receipt.device_label }}</p>
+<p style="margin:5px 0 0;font-size:11px;line-height:1.7;color:#73737c;">{{ receipt.device_type }} &nbsp;&middot;&nbsp; Reported by your browser</p>
+</td></tr>
+<tr><td width="50%" valign="top" style="padding:20px;border-right:1px solid #e4e4e9;overflow-wrap:anywhere;word-break:break-word;">
+<p style="margin:0 0 8px;font-size:10px;font-weight:700;letter-spacing:1.1px;color:#64646d;">CONNECTION IP</p>
+<p style="margin:0;font-size:13px;font-weight:700;line-height:1.7;color:#1d1d1f;">{{ receipt.ip_address|default:'Unavailable' }}</p>
+</td><td width="50%" valign="top" style="padding:20px;overflow-wrap:anywhere;word-break:break-word;">
+<p style="margin:0 0 8px;font-size:10px;font-weight:700;letter-spacing:1.1px;color:#64646d;">ACCOUNT</p>
+<p style="margin:0;font-size:13px;font-weight:700;line-height:1.7;color:#1d1d1f;">{{ receipt.username }}</p>
+</td></tr>
+</table>
+<p style="margin:25px 0 8px;font-size:14px;font-weight:700;color:#1d1d1f;">Was this you?</p>
+<p style="margin:0 0 22px;font-size:13px;line-height:1.8;color:#64646d;">You’re all set. There’s nothing you need to do—just keep discovering.</p>
+<p style="margin:0 0 8px;font-size:14px;font-weight:700;color:#1d1d1f;">Don’t recognize this sign-in?</p>
+<p style="margin:0;font-size:13px;line-height:1.8;color:#64646d;">Reset your password straight away and contact your organization’s Flux administrator. Changing your password signs out other sessions when they next access Flux.</p>
+{% include 'inventory/emails/action.html' with action_url=security_url action_label='Secure my account' %}
+<p style="margin:22px 0 0;font-size:11px;line-height:1.8;color:#73737c;">Browser and device details are estimates reported by the browser. An IP may belong to a shared network or VPN and doesn’t identify a precise location. We’ll send a receipt for every successful sign-in.</p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% autoescape off %}FLUX | VERIFY YOUR ORGANIZATION EMAIL
+
+Your next chapter starts here.
+
+Confirm your organization email to continue your Flux registration:
+{{ verify_url }}
+
+Organization email: {{ email }}
+This single-use link expires in 30 minutes. After opening it, press "Verify email & continue".
+No account or application is accepted until you verify this inbox and complete your details.
+
+Didn't request this? Ignore this message. No account has been created.
+
+Flux | A little more order. A lot more discovery.
+{% endautoescape %}

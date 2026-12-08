@@ -1,0 +1,47 @@
+.recovery-entry .entry-story { background: radial-gradient(ellipse at 95% 85%, #463528 0, transparent 60%), #20231f; }
+.recovery-entry .entry-story h1 { font-size: clamp(38px, 4.05vw, 65px); }
+.recovery-form-wrap { max-width: 385px; margin-block: 45px; }
+.recovery-entry .entry-main h2 { font-size: clamp(36px, 3.65vw, 52px); line-height: 1.09; letter-spacing: -2px; }
+.recovery-progress { display: flex; gap: 10px; margin-bottom: 35px; }
+.recovery-progress > span { flex: 1; padding-top: 11px; border-top: 2px solid #e2e4da; color: #7a8071; font-size: 9px; white-space: nowrap; }
+.recovery-progress > .is-current { border-color: #bd4e20; color: #98512e; font-weight: 600; }
+.recovery-progress > .is-complete { border-color: #7c8e70; color: #596b4d; }
+.recovery-state-icon { margin-bottom: 24px; }
+.recovery-entry .entry-intro { margin-top: 18px; margin-bottom: 29px; }
+.recovery-email-input { position: relative; }
+.recovery-email-input > svg { position: absolute; top: 16px; left: 15px; width: 18px; height: 18px; color: #8a907d; pointer-events: none; }
+.recovery-email-input > input { padding-left: 43px; }
+.recovery-email-input > input::placeholder { color: #8b9180; font-size: 13px; }
+.recovery-field-hint { font-size: 10px; line-height: 1.7; color: #7c8371; margin: 9px 0 0; }
+.recovery-form .entry-submit { margin-top: 25px; }
+.recovery-reassurance { display: flex; align-items: flex-start; gap: 12px; padding: 18px; margin-top: 28px; border: 1px solid #e4e5d9; border-radius: 9px; background: #f1f2e9; }
+.reassurance-mark { color: #7e8e6b; font-size: 23px; line-height: 1.1; }
+.recovery-reassurance strong { color: #4a5540; font-size: 11px; font-weight: 600; }
+.recovery-reassurance p { margin: 7px 0 0; color: #727b65; font-size: 11px; line-height: 1.8; }
+.recovery-entry .researcher-link { margin-top: 25px; }
+.recovery-art { position: relative; max-width: 480px; height: 290px; margin: 36px auto 0; border: 1px solid #ffffff12; border-radius: 16px; background: #ffffff02; overflow: hidden; }
+.recovery-art .map-caption { position: relative; z-index: 2; }
+.recovery-orbit { position: absolute; width: 190px; height: 190px; border: 1px dashed #ffffff12; border-radius: 50%; left: 50%; top: 46%; transform: translate(-50%, -50%); }
+.orbit-two { width: 135px; height: 135px; border-style: solid; opacity: .6; }
+.recovery-path { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #a78c73; stroke-width: 1; stroke-dasharray: 3 6; }
+.recovery-envelope { display: grid; place-content: center; position: absolute; top: 31%; left: 50%; width: 116px; height: 88px; transform: translateX(-50%) rotate(-9deg); background: #f3ab7c; border-radius: 16px; box-shadow: 0 12px 22px #10170a2e, inset 0 1px 0 #ffffff33; }
+.recovery-envelope > svg { width: 95px; height: 72px; stroke: #704529; stroke-width: 1.1; }
+.envelope-dot { position: absolute; right: -6px; top: -6px; width: 15px; height: 15px; border-radius: 50%; border: 4px solid #30342a; background: #d8dbb4; }
+.recovery-key { position: absolute; right: 18%; top: 19%; width: 43px; height: 43px; display: grid; place-items: center; transform: rotate(13deg); background: #353a2d; color: #d5d6b4; border: 1px solid #ffffff1c; border-radius: 12px; }
+.recovery-key > svg { width: 22px; height: 22px; }
+.recovery-ticket { display: flex; align-items: center; gap: 9px; position: absolute; left: 18%; top: 61%; transform: rotate(-5deg); padding: 12px 16px; border-radius: 9px; border: 1px solid #ffffff1c; background: #33372e; color: #e8e9dc; font-size: 10px; box-shadow: 0 5px 14px #0001; }
+.ticket-check { display: grid; place-items: center; width: 17px; height: 17px; color: #c1ceaa; background: #b8c89e14; border-radius: 50%; font-size: 11px; }
+.recovery-art-steps { position: absolute; bottom: 18px; left: 20px; right: 20px; padding-top: 18px; border-top: 1px solid #ffffff12; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 9px; color: #c6c7b8; }
+.recovery-art-steps b { font-weight: 400; color: #e2a982; font-size: 8px; margin-right: 6px; }
+.recovery-art-steps i { color: #a4ad94; font-size: 11px; font-style: normal; }
+.recovery-note { display: flex; align-items: flex-start; gap: 15px; padding: 18px 0; border-bottom: 1px solid #e2e5d9; }
+.recovery-note .note-number { color: #a46e4b; font-size: 10px; padding-top: 2px; }
+.recovery-note strong { color: #48513e; font-size: 12px; font-weight: 600; }
+.recovery-note p { color: #77806a; font-size: 12px; line-height: 1.8; margin: 6px 0 0; }
+.recovery-password-help { font-size: 10px; line-height: 1.8; color: #758067; margin-top: 10px; }
+.recovery-password-help ul { padding-left: 16px; margin: 0; }
+.recovery-entry .entry-error:focus { outline: 2px solid #c67a51; outline-offset: 3px; }
+.recovery-entry main:focus { outline: none; }
+@media (max-width: 1100px) { .recovery-entry .entry-story h1 { font-size: 43px; letter-spacing: -2px; } .recovery-art-steps { font-size: 8px; gap: 5px; left: 15px; right: 15px; } .recovery-art-steps b { margin-right: 3px; } }
+@media (max-width: 850px) { .recovery-entry .entry-story h1 { font-size: 37px; letter-spacing: -1.6px; } .recovery-art { height: 255px; } .recovery-key { right: 12%; } .recovery-ticket { left: 9%; } .recovery-art-steps { font-size: 7px; gap: 3px; } .recovery-art-steps b { font-size: 7px; } .recovery-progress { gap: 6px; } .recovery-progress > span { font-size: 8px; } .recovery-entry .entry-main h2 { font-size: 39px; } .recovery-entry .entry-intro { font-size: 12px; } }
+@media (max-width: 650px) { .recovery-entry .entry-story { padding: 25px; } .recovery-entry .entry-story h1 { font-size: clamp(32px, 8.6vw, 48px); } .recovery-art { display: none; } .recovery-entry .story-content { margin-top: 30px; } .recovery-entry .story-description { max-width: 300px; } .recovery-entry .entry-main { padding-top: 12px; } .recovery-progress { margin-bottom: 26px; } .recovery-progress > span { font-size: 8px; padding-top: 9px; } .recovery-form-wrap { margin-top: 23px; } .recovery-entry .entry-main h2 { font-size: 38px; } .recovery-entry .entry-intro { font-size: 13px; margin-bottom: 25px; } .recovery-reassurance { margin-top: 24px; } }

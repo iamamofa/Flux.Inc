@@ -4,4 +4,5 @@
 <p class="flux-eyebrow">PROJECT COORDINATOR · APPLICATION</p><h1>Bring your research together.</h1><p class="flux-account-intro">Tell us about yourself. An administrator will review your application before you set up your project.</p>
 <form method="post" enctype="multipart/form-data" class="flux-account-form" id="application-form">{% csrf_token %}{% include 'inventory/partials/form_fields.html' %}<p class="flux-field-help">Upload a clear image of your institutional ID. If the form needs a correction, select the image again before submitting.</p><button class="flux-button flux-button-primary flux-button-full" type="submit">Submit application <span aria-hidden="true">→</span></button></form>
 <p class="flux-account-alternative">Already have access? <a href="{% url 'login' %}">Sign in</a></p>
+<p class="flux-account-alternative"><a href="?change_email=1">Use a different organization email</a></p>
 {% endblock %}

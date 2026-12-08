@@ -1,7 +1,8 @@
 {% extends 'inventory/base_auth.html' %}
 {% block title %}Create your account{% endblock %}
 {% block content %}
-<p class="flux-eyebrow">RESEARCH ASSISTANT</p><h1>Good research takes a team.</h1><p class="flux-account-intro">Use your Noguchi email address to create your Flux account.</p>
+<p class="flux-eyebrow">RESEARCH ASSISTANT · EMAIL VERIFIED</p><h1>Good research takes a team.</h1><p class="flux-account-intro">Your organization email is verified. Complete your details to create your Flux account.</p>
 <form method="post" class="flux-account-form" id="registrationForm">{% csrf_token %}{% include 'inventory/partials/form_fields.html' %}<button class="flux-button flux-button-primary flux-button-full" type="submit">Create account <span aria-hidden="true">→</span></button></form>
 <p class="flux-account-alternative">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+<p class="flux-account-alternative"><a href="?change_email=1">Use a different organization email</a></p>
 {% endblock %}

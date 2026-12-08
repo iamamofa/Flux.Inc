@@ -1,0 +1,17 @@
+{% extends 'inventory/account/base_registration_email.html' %}
+{% block title %}Confirm your email{% endblock %}
+{% block progress %}<span class="is-complete">01 &nbsp; Your email</span><span class="is-current" aria-current="step">02 &nbsp; Verify inbox</span><span>03 &nbsp; Your details</span>{% endblock %}
+{% block recovery_content %}
+{% if validlink %}
+<p class="entry-eyebrow form-eyebrow">YOUR INBOX. YOUR IDENTITY.</p>
+<h2>Let’s make<br>it official<span>.</span></h2>
+<p class="entry-intro">Confirm that this is your organization email to continue.</p>
+<div class="recovery-reassurance"><span class="reassurance-mark" aria-hidden="true">✓</span><div style="min-width:0"><strong style="overflow-wrap:anywhere">{{ email }}</strong><p>You’ll have 30 minutes to complete your details after confirming.</p></div></div>
+<form method="post" class="recovery-form">{% csrf_token %}<button class="entry-submit" type="submit"><span>Verify email &amp; continue</span><span aria-hidden="true">→</span></button></form>
+{% else %}
+<p class="entry-eyebrow form-eyebrow">A NEW LINK WILL GET YOU THERE</p>
+<h2>Let’s try a<br>fresh link<span>.</span></h2>
+<p class="entry-intro">This verification link is invalid, expired, or has already been used. Start again to request a new one.</p>
+<a class="entry-submit" href="{% url 'registration_page' %}"><span>Back to registration</span><span aria-hidden="true">→</span></a>
+{% endif %}
+{% endblock %}

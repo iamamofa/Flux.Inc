@@ -3,6 +3,7 @@ from django.contrib.auth import views as auth_views
 from . import views
 from . import borrow_views
 from . import genomics_views
+from . import registration_views
 from .decorators import project_access_required, reagent_access_required
 
 
@@ -117,6 +118,9 @@ urlpatterns = [
     path('user_application/', views.user_application, name='user_application'),
     path('register/project-manager/', views.register_project_manager, name='register_project_manager'),
     path('register/user/', views.register_user, name='register_user'),
+    path('register/check-inbox/', registration_views.registration_email_sent, name='registration_email_sent'),
+    path('register/verify/<uuid:verification_id>/<str:token>/',
+         registration_views.verify_registration_email, name='verify_registration_email'),
     path('change_password/', views.change_password, name='change_password'),
     path(
         'settings/<str:project_name>/backup/',
@@ -130,7 +134,7 @@ urlpatterns = [
     path(
         'forgot-password/',
         auth_views.PasswordResetView.as_view(
-            template_name='registration/password_reset_form.html',
+            template_name='inventory/account/password_reset_form.html',
             email_template_name='inventory/emails/password_reset.txt',
             html_email_template_name='inventory/emails/password_reset.html',
             subject_template_name='inventory/emails/password_reset_subject.txt',
@@ -141,14 +145,14 @@ urlpatterns = [
     path(
         'forgot-password/sent/',
         auth_views.PasswordResetDoneView.as_view(
-            template_name='registration/password_reset_done.html',
+            template_name='inventory/account/password_reset_done.html',
         ),
         name='password_reset_done',
     ),
     path(
         'reset-password/<uidb64>/<token>/',
         auth_views.PasswordResetConfirmView.as_view(
-            template_name='registration/password_reset_confirm.html',
+            template_name='inventory/account/password_reset_confirm.html',
             success_url='/reset-password/complete/',
         ),
         name='password_reset_confirm',
@@ -156,7 +160,7 @@ urlpatterns = [
     path(
         'reset-password/complete/',
         auth_views.PasswordResetCompleteView.as_view(
-            template_name='registration/password_reset_complete.html',
+            template_name='inventory/account/password_reset_complete.html',
         ),
         name='password_reset_complete',
     ),

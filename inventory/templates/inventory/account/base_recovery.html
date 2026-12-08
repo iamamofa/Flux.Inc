@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Account recovery{% endblock %} | Flux</title>
+  <link rel="icon" href="{% static 'images/Icon.png' %}">
+  <link rel="stylesheet" href="{% static 'admin/css/flux_admin_login.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/flux_recovery.css' %}?v=1">
+  <script src="{% static 'js/flux_recovery.js' %}?v=1" defer></script>
+</head>
+<body class="flux-recovery">
+<a class="skip-to-content-link" href="#recovery-content">Skip to main content</a>
+<div class="admin-entry recovery-entry">
+  <aside class="entry-story" aria-labelledby="story-title">
+    <div class="story-brand-row">
+      <a class="entry-wordmark" href="{% url 'home' %}" aria-label="Flux home">FLUX<span>.</span></a>
+      <span class="story-edition">{% block story_edition %}YOUR WAY BACK{% endblock %} <span aria-hidden="true">/</span> FLUX</span>
+    </div>
+    <div class="story-content">
+      <p class="entry-eyebrow"><span class="story-rule" aria-hidden="true"></span> {% block story_eyebrow %}A LITTLE RESET. A LOT AHEAD.{% endblock %}</p>
+      <h1 id="story-title">{% block story_heading %}A fresh start.<br>Same <em>discovery.</em>{% endblock %}</h1>
+      <p class="story-description">{% block story_description %}A forgotten password shouldn’t stand<br class="desktop-break"> between you and your next discovery.{% endblock %}</p>
+      <div class="recovery-art" aria-hidden="true">
+        <div class="map-caption"><span>{% block art_caption %}A CLEAR PATH BACK{% endblock %}</span><span class="map-cross">+</span></div>
+        <div class="recovery-orbit orbit-one"></div><div class="recovery-orbit orbit-two"></div>
+        <svg class="recovery-path" viewBox="0 0 440 270"><path d="M94 176C122 176 121 104 190 104S282 114 316 78"/></svg>
+        <div class="recovery-envelope"><svg viewBox="0 0 100 76"><rect x="4" y="5" width="92" height="66" rx="10"/><path d="m7 13 37 28a10 10 0 0 0 12 0l37-28M7 65l29-25m57 25L64 40"/></svg><span class="envelope-dot"></span></div>
+        <div class="recovery-key"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><path d="m11 11 9 9m-4-4 3-3m-6 0 3-3"/></svg></div>
+        <div class="recovery-ticket"><span class="ticket-check">✓</span><span>{% block art_ticket %}A fresh start{% endblock %}</span></div>
+        <div class="recovery-art-steps">{% block art_steps %}<span><b>01</b> Your email</span><i>→</i><span><b>02</b> A reset link</span><i>→</i><span><b>03</b> You’re back</span>{% endblock %}</div>
+      </div>
+    </div>
+    <div class="story-footer"><span>{% block story_footer %}Your workspace will be right here.{% endblock %}</span><span class="story-footer-mark" aria-hidden="true">↗</span></div>
+  </aside>
+  <main class="entry-main" id="recovery-content" tabindex="-1">
+    <nav class="entry-topnav" aria-label="Return navigation">{% block return_navigation %}<a href="{% url 'login' %}"><span aria-hidden="true">←</span> Back to sign in</a>{% endblock %}<span>{% block section_label %}ACCOUNT RECOVERY{% endblock %}</span></nav>
+    <div class="entry-form-wrap recovery-form-wrap">
+      <div class="recovery-progress" aria-label="Recovery progress">{% block progress %}{% endblock %}</div>
+      <div class="entry-access-icon recovery-state-icon" aria-hidden="true">{% block state_icon %}<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>{% endblock %}</div>
+      {% block recovery_content %}{% endblock %}
+    </div>
+    <footer class="entry-footer"><span>&copy; {% now "Y" %} Flux</span><span>Built for better research.</span></footer>
+  </main>
+</div>
+</body>
+</html>

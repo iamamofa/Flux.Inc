@@ -118,6 +118,31 @@ class UserApplication(models.Model):
         super().save(*args, **kwargs)
 
 
+class RegistrationEmailVerification(models.Model):
+    """Short-lived proof of inbox access, before collecting registration details."""
+
+    PURPOSES = (
+        ('researcher', 'Research assistant'),
+        ('manager', 'Project coordinator'),
+        ('application', 'Coordinator application'),
+    )
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    email = models.EmailField(max_length=254)
+    purpose = models.CharField(max_length=20, choices=PURPOSES)
+    token_digest = models.CharField(max_length=64)
+    sent_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField()
+    verified_at = models.DateTimeField(null=True, blank=True)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+    request_fingerprint = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=['email', 'purpose'], name='unique_registration_email_purpose',
+        )]
+        indexes = [models.Index(fields=['request_fingerprint', 'sent_at'])]
+
+
 @receiver(post_save, sender=UserApplication)
 def send_approval_email(sender, instance, created, raw=False, **kwargs):
     """Send approval email when application is approved"""
@@ -261,6 +286,36 @@ class ProjectLoginEvent(models.Model):
 
     def __str__(self):
         return f"{self.username} logged into {self.project.name}"
+
+
+class LoginEmailNotification(models.Model):
+    """One account-level sign-in receipt, with durable email delivery state."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='login_email_notifications')
+    recipient_email = models.EmailField(max_length=254)
+    username = models.CharField(max_length=150)
+    display_name = models.CharField(max_length=300)
+    occurred_at = models.DateTimeField(default=timezone.now)
+    time_zone = models.CharField(max_length=64, default='UTC')
+    account_area = models.CharField(max_length=40, default='Flux workspace')
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    device_label = models.CharField(max_length=120)
+    device_type = models.CharField(max_length=20)
+    context_fingerprint = models.CharField(max_length=64)
+    first_sign_in = models.BooleanField(default=False)
+    new_context = models.BooleanField(default=False)
+    attempt_count = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(default=timezone.now)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=120, blank=True)
+
+    class Meta:
+        ordering = ['-occurred_at']
+        indexes = [
+            models.Index(fields=['user', 'context_fingerprint']),
+            models.Index(fields=['sent_at', 'next_attempt_at']),
+        ]
 
 
 @receiver(user_logged_in)

@@ -1,0 +1,21 @@
+{% extends 'inventory/account/base_registration_email.html' %}
+{% block title %}Verify your organization email{% endblock %}
+{% block progress %}<span class="is-current" aria-current="step">01 &nbsp; Your email</span><span>02 &nbsp; Verify inbox</span><span>03 &nbsp; Your details</span>{% endblock %}
+{% block recovery_content %}
+<p class="entry-eyebrow form-eyebrow">{% if purpose == 'researcher' %}RESEARCH ASSISTANT{% else %}PROJECT COORDINATOR{% endif %} · EMAIL VERIFICATION</p>
+<h2>Your work email<span>.</span><br>Your way in<span>.</span></h2>
+<p class="entry-intro">Use your organization’s email to get started. We’ll send a confirmation link before you complete your registration.</p>
+{% include 'inventory/account/form_errors.html' %}
+<form method="post" class="recovery-form">
+{% csrf_token %}
+<div class="entry-field{% if form.email.errors %} has-error{% endif %}">
+  <label for="id_email">Organization email</label>
+  <div class="recovery-email-input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><input type="email" name="email" id="id_email" value="{{ form.email.value|default_if_none:'' }}" maxlength="254" autocomplete="email" placeholder="you@your-organization.org" required autofocus aria-describedby="email-help{% if form.email.errors %} email-errors{% endif %}"{% if form.email.errors %} aria-invalid="true"{% endif %}></div>
+  <p id="email-help" class="recovery-field-hint">Work, university, government, and research organization addresses are welcome.</p>
+  {% if form.email.errors %}<div class="field-errors" id="email-errors">{{ form.email.errors }}</div>{% endif %}
+</div>
+<button class="entry-submit" type="submit"><span>Send my verification link</span><span aria-hidden="true">→</span></button>
+</form>
+<div class="recovery-reassurance"><span class="reassurance-mark" aria-hidden="true">↳</span><div><strong>Your organization. Your real inbox.</strong><p>Public providers such as Gmail and Yahoo, and temporary email services, aren’t accepted. You’ll need access to this inbox to continue.</p></div></div>
+<div class="researcher-link"><span>Already part of the team?</span><a href="{% url 'login' %}">Sign in <span aria-hidden="true">↗</span></a></div>
+{% endblock %}

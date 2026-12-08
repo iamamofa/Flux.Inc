@@ -13,6 +13,29 @@ from django.urls import reverse
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend')
 class LocalPasswordResetTests(TestCase):
+    def test_recovery_page_uses_own_template_and_accessible_email_field(self):
+        response = self.client.get(reverse('password_reset'))
+        self.assertTemplateUsed(response, 'inventory/account/password_reset_form.html')
+        self.assertContains(response, 'flux_recovery.css')
+        self.assertContains(response, 'autocomplete="email"')
+        self.assertContains(response, 'aria-describedby="email-help"')
+        self.assertContains(response, 'name="csrfmiddlewaretoken"')
+        self.assertNotContains(response, 'Flux administration')
+
+    def test_invalid_email_preserves_input_and_shows_field_error(self):
+        response = self.client.post(reverse('password_reset'), {'email': 'invalid-email'})
+        self.assertContains(response, 'id="recovery-errors"')
+        self.assertContains(response, 'value="invalid-email"')
+        self.assertContains(response, 'aria-invalid="true"')
+
+    def test_invalid_token_offers_fresh_link(self):
+        response = self.client.get(reverse('password_reset_confirm', kwargs={
+            'uidb64': 'invalid', 'token': 'invalid-token',
+        }))
+        self.assertTemplateUsed(response, 'inventory/account/password_reset_confirm.html')
+        self.assertContains(response, 'Request a fresh link')
+        self.assertNotContains(response, 'name="new_password1"')
+
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
     def test_branded_multipart_email_uses_same_reset_link_in_both_parts(self):
         user = User.objects.create_user(
@@ -53,11 +76,23 @@ class LocalPasswordResetTests(TestCase):
         self.assertIsNotNone(reset_path, 'The console email must contain a reset link')
         response = self.client.get(reset_path.group(1))
         self.assertEqual(response.status_code, 302)
+        page = self.client.get(response.url)
+        self.assertTemplateUsed(page, 'inventory/account/password_reset_confirm.html')
+        self.assertContains(page, 'data-password-toggle="id_new_password1"')
+        invalid = self.client.post(response.url, {
+            'new_password1': 'New-secret-password-428!',
+            'new_password2': 'A-different-password-429!',
+        })
+        self.assertContains(invalid, 'id="recovery-errors"')
+        self.assertFalse(invalid.context['form'].is_valid())
         response = self.client.post(response.url, {
             'new_password1': 'New-secret-password-428!',
             'new_password2': 'New-secret-password-428!',
         })
         self.assertRedirects(response, reverse('password_reset_complete'))
+        self.assertTemplateUsed(
+            self.client.get(response.url), 'inventory/account/password_reset_complete.html',
+        )
         user.refresh_from_db()
         self.assertTrue(user.check_password('New-secret-password-428!'))
 
@@ -68,4 +103,7 @@ class LocalPasswordResetTests(TestCase):
                 reverse('password_reset'), {'email': 'unknown@example.com'},
             )
         self.assertRedirects(response, reverse('password_reset_done'))
+        self.assertTemplateUsed(
+            self.client.get(response.url), 'inventory/account/password_reset_done.html',
+        )
         self.assertEqual(output.getvalue(), '')

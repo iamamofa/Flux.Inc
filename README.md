@@ -287,6 +287,82 @@ Weekly AI dashboard upgrades → Run workflow** to start the first upgrade.
 
 ## Configuration
 
+### Sign-in email receipts
+
+Every successful Django sign-in queues one account security email, including
+researcher login, administrator login, and automatic sign-in after registration.
+Each receipt includes the account, sign-in time in the profile’s time zone,
+browser/system and device estimates, connection IP, workspace, and a link to
+secure the account. A newly observed browser/connection combination gets a
+distinct notice. Refreshes and unsuccessful attempts do not send receipts.
+
+The `LoginEmailNotification` table stores the receipt and delivery state. A
+built-in background worker starts after a committed sign-in, sends outside the
+request thread, and checks for due retries every 30 seconds. SMTP operations use
+a 15-second socket timeout. Delivery is attempted up to five times with backoff;
+failures leave a record and do not prevent authentication. Receipts are read-only
+in Django administration under **Login email notifications**.
+
+For deployments with idle or restarting processes, run the following command
+regularly using the deployment’s job runner so pending receipts also drain when
+no web worker is active:
+
+```bash
+python manage.py send_login_notifications --limit 100
+```
+
+After fixing a persistent mail configuration failure, explicitly requeue receipts
+that exhausted retries:
+
+```bash
+python manage.py send_login_notifications --retry-failed
+```
+
+The queue uses delivery leases to prevent simultaneous workers from sending the
+same pending receipt. SMTP delivery can be ambiguous after a connection failure
+or process crash, so a repeated receipt is possible during recovery. Apply
+migrations before deploying the updated application. The current Gmail/SMTP
+configuration is used for these emails.
+
+Browser information is self-reported. Connection IPs may identify a proxy, VPN,
+or shared network. `CF-Connecting-IP` is accepted only when `FLUX_TRUST_PROXY=true`
+behind the trusted Cloudflare proxy; otherwise the direct connection IP is used.
+The system does not infer a geographic location from these details.
+
+### Organization email registration
+
+Public registration accepts organization domains (companies, universities,
+research institutes, government bodies, and other organizations), rather than
+only Noguchi addresses. Known consumer email providers such as Gmail, Yahoo,
+Outlook, and Proton, and known disposable email domains, are blocked, including
+their subdomains. Custom organization domains hosted by Google Workspace or
+Microsoft 365 are accepted.
+
+Registration now checks email syntax and receiving MX records, then sends a
+single-use confirmation link valid for 30 minutes. The applicant must open the
+link and press **Verify email & continue** before submitting account details or
+an institutional ID application. The verified email is bound to that browser
+session and registration role; changing it requires another verification. An
+expired proof or token cannot complete registration. No password or ID upload is
+collected until inbox verification. Coordinator applications still require
+administrator review.
+
+DNS checks establish that the domain can receive email; only confirmation of the
+link establishes access to the specific inbox. Neither proves employment or the
+legal identity of the organization. Existing accounts continue to work.
+
+The domain list snapshots and their original licenses live in
+[`inventory/data/email_domains`](inventory/data/email_domains/README.md).
+Review and refresh them at least weekly: disposable services continually add
+new domains, and an unknown disposable provider may be absent from the lists.
+DNS failures stop registration with a retry message; there is no silent bypass.
+Mail delivery failures also stop verification. Resends are limited to once per
+minute for an address/role, with a maximum of five recent address/role combinations
+per IP over 15 minutes. Deployments must run migrations and install `requirements-runtime.txt`
+(which includes `dnspython`) before starting the application.
+
+### Application settings
+
 Flux reads configuration from environment variables and loads a local `.env` file when present. See [.env.example](.env.example) for the available variable names and placeholder values.
 
 Important settings include:

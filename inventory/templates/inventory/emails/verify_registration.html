@@ -1,0 +1,14 @@
+{% extends 'inventory/emails/base.html' %}
+{% block title %}Verify your organization email{% endblock %}
+{% block preheader %}One small step before your next discovery. Verify your organization email to join Flux.{% endblock %}
+{% block eyebrow %}YOUR NEXT CHAPTER STARTS HERE{% endblock %}
+{% block heading %}Real connections.<br><span style="color:#ffad78;">Better discovery.</span>{% endblock %}
+{% block subtitle %}Your organization email. Your way into Flux.{% endblock %}
+{% block category %}Email verification{% endblock %}
+{% block content %}
+<p style="margin:0 0 20px;font-size:15px;line-height:1.8;color:#55555f;">Let’s make sure this inbox belongs to you. Confirm your organization email, then complete your registration and find your place in Flux.</p>
+{% include 'inventory/emails/detail.html' with label='ORGANIZATION EMAIL' value=email %}
+{% include 'inventory/emails/action.html' with action_url=verify_url action_label='Verify my email' %}
+<p style="margin:20px 0;font-size:13px;line-height:1.8;color:#64646d;">This link expires in <strong>30 minutes</strong> and can only be confirmed once. Open it, then select “Verify email &amp; continue”.</p>
+<p style="margin:0;font-size:13px;line-height:1.8;color:#64646d;">Didn’t request this? You can ignore this email. No account has been created.</p>
+{% endblock %}

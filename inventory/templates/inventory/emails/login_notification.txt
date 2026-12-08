@@ -1,0 +1,29 @@
+{% autoescape off %}FLUX | YOUR SIGN-IN RECEIPT
+
+Hi {{ receipt.display_name }},
+
+Your Flux account just signed in successfully.
+
+Status: Successful sign-in
+When: {{ time_display }}
+Time zone: {{ receipt.time_zone }}
+Browser and system: {{ receipt.device_label }}
+Device type: {{ receipt.device_type }}
+Connection IP: {{ receipt.ip_address|default:'Unavailable' }}
+Account: {{ receipt.username }}
+Workspace: {{ receipt.account_area }}
+Reference: {{ reference }}
+{% if receipt.new_context %}
+Some sign-in details look new. We haven't recorded this combination of browser and connection for your account before. A browser update, VPN, or a different network can explain it.
+{% endif %}
+Was this you? You're all set. No action needed.
+
+Don't recognize this sign-in? Reset your password straight away and contact your organization's Flux administrator. Changing your password signs out other sessions when they next access Flux.
+
+Secure your account: {{ security_url }}
+
+Browser and device details are estimates reported by the browser. An IP may belong to a shared network or VPN and doesn't identify a precise location.
+We'll send a receipt for every successful sign-in.
+
+Flux | A little more order. A lot more discovery.
+{% endautoescape %}

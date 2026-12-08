@@ -1,7 +1,8 @@
 {% extends 'inventory/base_auth.html' %}
 {% block title %}Set up your project{% endblock %}
 {% block content %}
-<p class="flux-eyebrow">PROJECT COORDINATOR</p><h1>Your next project starts here.</h1><p class="flux-account-intro">Confirm your details, name your project and choose a password.</p>
+<p class="flux-eyebrow">PROJECT COORDINATOR · EMAIL VERIFIED</p><h1>Your next project starts here.</h1><p class="flux-account-intro">Your organization email is verified. Confirm your details, name your project and choose a password.</p>
 <form method="post" class="flux-account-form">{% csrf_token %}{% include 'inventory/partials/form_fields.html' %}<button class="flux-button flux-button-primary flux-button-full" type="submit">Create account &amp; project <span aria-hidden="true">→</span></button></form>
 <p class="flux-account-alternative">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+<p class="flux-account-alternative"><a href="?change_email=1">Use a different organization email</a></p>
 {% endblock %}

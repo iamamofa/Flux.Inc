@@ -1,6 +1,7 @@
 # Runtime dependencies used by the existing Flux Django inventory application.
 # Python 3.11 recommended for this legacy Django version.
 Django==4.1.7
+dnspython>=2.6,<3
 python-dotenv>=1.0,<2
 asgiref==3.6.0
 sqlparse==0.4.3

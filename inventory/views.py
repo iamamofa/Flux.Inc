@@ -21,6 +21,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt, csrf_protect, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.cache import never_cache
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
@@ -55,6 +56,10 @@ from .sample_inventory import (
 from .forms import (
     UserApplicationForm, ProjectManagerSignUpForm,
     EditorMemberSignUpForm, LoginForm, UserProfileForm, EquipmentForm, NewProjectForm,
+)
+from .registration_views import registration_email_gate
+from .registration_verification import (
+    SESSION_KEY, consume_registration_verification, get_verified_registration,
 )
 
 from .tasks import scan_file_for_viruses
@@ -224,35 +229,44 @@ def registration_page(request):
 
 
 @csrf_protect
+@never_cache
 def user_application(request):
     """Handle new user applications"""
+    gate = registration_email_gate(request, 'application')
+    if gate is not None:
+        return gate
+    verified = get_verified_registration(request, 'application')
     if request.method == 'POST':
-        form = UserApplicationForm(request.POST, request.FILES)
+        form = UserApplicationForm(request.POST, request.FILES, request=request)
         if form.is_valid():
-            form.save()
-
-            message1 = (
-                    "Your information has been submitted. Kindly be patient "
-                    "as it is reviewed."
-                    )
-            message2 = (
-                    "If you do not receive a mail in the next 24 hours, "
-                    "please reach out."
-                    )
-            return render(
-                    request,
-                    'inventory/confirmed_registration.html',
-                    {'message1': message1, 'message2': message2}
-            )
+            try:
+                with transaction.atomic():
+                    consume_registration_verification(request, 'application')
+                    form.save()
+            except ValidationError as exc:
+                form.add_error(None, exc)
+            else:
+                request.session.pop(SESSION_KEY, None)
+                return render(request, 'inventory/confirmed_registration.html', {
+                    'message1': 'Your verified application has been submitted for review.',
+                    'message2': 'We’ll email you when your coordinator application is approved.',
+                })
     else:
-        form = UserApplicationForm()
+        form = UserApplicationForm(request=request, initial={'email': verified.email})
+
+    form.fields['email'].widget.attrs['readonly'] = True
 
     return render(request, 'inventory/user_application.html', {'form': form})
 
 
+@never_cache
 def register_project_manager(request):
     """Register a new project manager"""
-    email = request.GET.get('email')
+    gate = registration_email_gate(request, 'manager')
+    if gate is not None:
+        return gate
+    verified = get_verified_registration(request, 'manager')
+    email = verified.email
     first_name = request.GET.get('first_name')
     last_name = request.GET.get('last_name')
 
@@ -260,26 +274,31 @@ def register_project_manager(request):
         'email': email,
         'first_name': first_name,
         'last_name': last_name
-    } if all([email, first_name, last_name]) else None
+    }
 
     if request.method == 'POST':
         form = ProjectManagerSignUpForm(request.POST, request=request, initial=initial_data)
         if form.is_valid():
             try:
                 project_name = form.cleaned_data['project_name']
-                user = form.save()
+                with transaction.atomic():
+                    consume_registration_verification(request, 'manager')
+                    user = form.save()
+                    user_profile, _ = UserProfile.objects.get_or_create(user=user)
+                    project = Project.objects.create(name=project_name, project_manager=user)
+                    user_profile.managed_projects.add(project)
+                request.session.pop(SESSION_KEY, None)
                 login(request, user, backend='inventory_system.backends.EmailBackend')
-
-                # Create a user profile and project
-                user_profile, _ = UserProfile.objects.get_or_create(user=user)
-                project = Project.objects.create(name=project_name, project_manager=user)
-                user_profile.managed_projects.add(project)
 
                 return redirect(f'/consumables/{project_name}')
             except ValidationError as e:
-                form.add_error('project_name', str(e))
+                form.add_error(None, e)
+            except IntegrityError:
+                form.add_error(None, 'Those registration details are already in use. Please check them and try again.')
     else:
         form = ProjectManagerSignUpForm(request=request, initial=initial_data)
+
+    form.fields['email'].widget.attrs['readonly'] = True
 
     return render(request, 'inventory/register_project_manager.html', {
         'form': form,
@@ -289,18 +308,31 @@ def register_project_manager(request):
     })
 
 
+@never_cache
 def register_user(request):
     """Register a new editor/member user"""
+    gate = registration_email_gate(request, 'researcher')
+    if gate is not None:
+        return gate
+    verified = get_verified_registration(request, 'researcher')
     if request.method == 'POST':
         form = EditorMemberSignUpForm(request.POST, request=request)
         if form.is_valid():
-            user = form.save()
-            login(request, user, backend='inventory_system.backends.EmailBackend')
-            UserProfile.objects.get_or_create(user=user)
-
-            return render(request, 'inventory/user_account_created.html')
+            try:
+                with transaction.atomic():
+                    consume_registration_verification(request, 'researcher')
+                    user = form.save()
+                    UserProfile.objects.get_or_create(user=user)
+            except ValidationError as exc:
+                form.add_error(None, exc)
+            else:
+                request.session.pop(SESSION_KEY, None)
+                login(request, user, backend='inventory_system.backends.EmailBackend')
+                return render(request, 'inventory/user_account_created.html')
     else:
-        form = EditorMemberSignUpForm(request=request)
+        form = EditorMemberSignUpForm(request=request, initial={'email': verified.email})
+
+    form.fields['email'].widget.attrs['readonly'] = True
 
     return render(request, 'inventory/register_user.html', {'form': form})
 
