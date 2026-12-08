@@ -44,8 +44,19 @@ EMAIL_HOST_PASSWORD = os.getenv('FLUX_EMAIL_PASSWORD', '')
 EMAIL_PORT = int(os.getenv('FLUX_EMAIL_PORT', '465'))
 EMAIL_USE_SSL = env_bool('FLUX_EMAIL_SSL', True)
 EMAIL_USE_TLS = env_bool('FLUX_EMAIL_TLS', not EMAIL_USE_SSL)
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-DEFAULT_FROM_EMAIL = os.getenv('FLUX_FROM_EMAIL', EMAIL_HOST_USER or 'noreply@example.invalid')
+# A fresh local checkout should allow password resets without contacting Gmail
+# anonymously. Console emails include the reset link in the runserver terminal.
+# Keep production on SMTP unless another backend is explicitly configured.
+EMAIL_BACKEND = os.getenv('FLUX_EMAIL_BACKEND', '').strip() or (
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG and not (EMAIL_HOST_USER or EMAIL_HOST_PASSWORD)
+    else 'django.core.mail.backends.smtp.EmailBackend'
+)
+DEFAULT_FROM_EMAIL = (
+    os.getenv('FLUX_FROM_EMAIL', '').strip()
+    or EMAIL_HOST_USER
+    or 'noreply@example.invalid'
+)
 
 ALLOWED_HOSTS = [h.strip() for h in os.getenv('FLUX_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()]
 

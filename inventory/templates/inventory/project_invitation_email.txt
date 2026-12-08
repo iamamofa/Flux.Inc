@@ -1,4 +1,4 @@
-You have been invited to join {{ project.name }} on Flux.
+{% autoescape off %}You have been invited to join {{ project.name }} on Flux.
 
 {{ inviter.get_full_name|default:inviter.username }} invited you as {{ invitation.get_role_display }}.
 
@@ -7,4 +7,5 @@ Accept the invitation here:
 
 The invitation expires in seven days. Sign in with {{ invitation.email }} before accepting it.
 
-Flux · Inventory management for better research
+Flux | A little more order. A lot more discovery.
+{% endautoescape %}

@@ -1,0 +1,14 @@
+{% extends 'inventory/emails/base.html' %}
+{% block title %}You’re invited to Flux{% endblock %}
+{% block preheader %}You’ve been invited to join {{ project.name }}.{% endblock %}
+{% block eyebrow %}RESEARCH WORKS BETTER TOGETHER{% endblock %}
+{% block heading %}Make room for<br><span style="color:#ffad78;">discovery.</span>{% endblock %}
+{% block subtitle %}You’ve been invited to join {{ project.name }}.{% endblock %}
+{% block category %}Team invitations{% endblock %}
+{% block content %}<p style="margin:0 0 20px;font-size:15px;line-height:1.8;color:#55555f;"><strong>{{ inviter.get_full_name|default:inviter.username }}</strong> invited you to collaborate on Flux. Join your team’s workspace to keep your inventory and research moving together.</p>
+{% include "inventory/emails/detail.html" with label="PROJECT" value=project.name %}
+{% include "inventory/emails/detail.html" with label="YOUR ROLE" value=invitation.get_role_display %}
+<p style="margin:0 0 20px;font-size:15px;line-height:1.8;color:#55555f;">Sign in with <strong>{{ invitation.email }}</strong> before accepting. Your invitation expires in seven days.</p>
+{% include "inventory/emails/action.html" with action_url=accept_url action_label="Join the workspace" %}
+<p style="margin:0 0 20px;font-size:15px;line-height:1.8;color:#55555f;">Don’t recognize this project? You can ignore this invitation.</p>
+{% endblock %}

@@ -298,11 +298,43 @@ Important settings include:
 | `FLUX_ALLOWED_HOSTS` | Comma-separated allowed host names |
 | `FLUX_CSRF_TRUSTED_ORIGINS` | Comma-separated trusted origins |
 | `FLUX_SITE_URL` | Base site URL used by application links |
+| `FLUX_EMAIL_BACKEND` | Optional Django email backend override |
 | `FLUX_EMAIL_HOST`, `FLUX_EMAIL_PORT` | SMTP server connection |
 | `FLUX_EMAIL_USER`, `FLUX_EMAIL_PASSWORD` | SMTP credentials |
 | `FLUX_FROM_EMAIL` | Sender address for application email |
 
 Never commit real credentials or secrets. The `.env` file is excluded from Git; `.env.example` is intended for placeholders only.
+
+### Password reset email
+
+During local development (`FLUX_DEBUG=true`), leaving both SMTP credentials empty
+prints emails to the server terminal. Submit the forgot-password form with an
+existing active account's email, then open the reset link printed by `runserver`.
+No message is delivered to an inbox in this mode.
+
+To deliver email through Gmail, copy `.env.example` to `.env` and set:
+
+```dotenv
+FLUX_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+FLUX_EMAIL_HOST=smtp.gmail.com
+FLUX_EMAIL_PORT=465
+FLUX_EMAIL_SSL=true
+FLUX_EMAIL_TLS=false
+FLUX_EMAIL_USER=your-account@gmail.com
+FLUX_EMAIL_PASSWORD=your-google-app-password
+FLUX_FROM_EMAIL=your-account@gmail.com
+```
+
+Use a [Google App Password](https://support.google.com/accounts/answer/185833)
+with 2-Step Verification enabled. If your organization disables App Passwords,
+ask its administrator for the approved SMTP configuration. Restart Django after
+changing `.env`. Leaving `FLUX_FROM_EMAIL` blank uses `FLUX_EMAIL_USER`.
+Production defaults to SMTP and requires working mail-server configuration;
+it never automatically falls back to printing password-reset emails.
+
+Gmail's `530 Authentication Required` means the SMTP connection is not
+authenticated. The password-reset confirmation page deliberately does not reveal
+whether an account exists, so its redirect alone does not confirm email delivery.
 
 ## Security and deployment
 

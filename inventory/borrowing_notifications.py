@@ -6,6 +6,7 @@ from datetime import datetime
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
 
 from .models import BorrowLoan
@@ -94,12 +95,19 @@ def send_loan_notification(loan_id, event, note=''):
         if not recipients:
             return
         subject = f'Flux Borrow & Loan {loan.reference}: {event}'
-        body = render_to_string('inventory/borrowing_notification.txt', {
+        context = {
             'loan': loan, 'event': event, 'note': note,
-            'receipt_url': f'{settings.SITE_URL}/borrow-loan/{loan.borrower_project.name}/{loan.pk}/receipt.pdf',
-        })
+            'receipt_url': settings.SITE_URL + reverse('borrow_loan_receipt', kwargs={
+                'project_name': loan.borrower_project.name, 'loan_id': loan.pk,
+            }),
+        }
+        body = render_to_string('inventory/borrowing_notification.txt', context)
         message = EmailMultiAlternatives(
             subject, body, settings.DEFAULT_FROM_EMAIL, recipients,
+        )
+        message.attach_alternative(
+            render_to_string('inventory/emails/borrowing_notification.html', context),
+            'text/html',
         )
         if event in ('Approved & issued', 'Return confirmed'):
             message.attach(

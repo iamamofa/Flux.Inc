@@ -1,0 +1,10 @@
+{% autoescape off %}Equipment needs attention
+
+{{ equipment.name }} has been marked non-functional.
+Project: {{ equipment.project.name }}
+Review its status and coordinate next steps with your team.
+
+Open equipment: {{ action_url }}
+
+Flux | A little more order. A lot more discovery.
+{% endautoescape %}

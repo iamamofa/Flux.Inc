@@ -1,4 +1,4 @@
-Flux Borrow & Loan update
+{% autoescape off %}Flux Borrow & Loan update
 
 {{ event }}
 
@@ -13,6 +13,7 @@ Message: {{ note }}
 {% endif %}
 
 {% if event == 'Approved & issued' or event == 'Return confirmed' %}A PDF receipt is attached for your records.{% endif %}
-Open the loan record: {{ receipt_url }}
+Open the loan receipt: {{ receipt_url }}
 
-Flux · Inventory management for better research
+Flux | A little more order. A lot more discovery.
+{% endautoescape %}

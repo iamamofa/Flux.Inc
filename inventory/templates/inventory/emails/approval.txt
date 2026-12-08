@@ -1,0 +1,10 @@
+{% autoescape off %}Welcome to Flux, {{ application.first_name }}.
+
+Your application has been approved. Complete your registration to start organizing your research workspace:
+{{ registration_url }}
+
+Your account: {{ application.email }}
+If you weren’t expecting this invitation, contact your Flux administrator.
+
+Flux | A little more order. A lot more discovery.
+{% endautoescape %}

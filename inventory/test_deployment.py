@@ -86,3 +86,30 @@ assert settings.FLUX_MEDIA_STORAGE == 'filesystem'
 ''',
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_email_backend_selection_and_sender(self):
+        cases = [
+            ({'FLUX_DEBUG': 'true'},
+             'django.core.mail.backends.console.EmailBackend', 'noreply@example.invalid'),
+            ({'FLUX_DEBUG': 'false'},
+             'django.core.mail.backends.smtp.EmailBackend', 'noreply@example.invalid'),
+            ({'FLUX_DEBUG': 'true', 'FLUX_EMAIL_USER': 'sender@example.com',
+              'FLUX_EMAIL_PASSWORD': 'test-password', 'FLUX_FROM_EMAIL': ''},
+             'django.core.mail.backends.smtp.EmailBackend', 'sender@example.com'),
+            ({'FLUX_DEBUG': 'true', 'FLUX_EMAIL_USER': 'sender@example.com'},
+             'django.core.mail.backends.smtp.EmailBackend', 'sender@example.com'),
+            ({'FLUX_DEBUG': 'true', 'FLUX_EMAIL_BACKEND': '', 'FLUX_FROM_EMAIL': ''},
+             'django.core.mail.backends.console.EmailBackend', 'noreply@example.invalid'),
+            ({'FLUX_DEBUG': 'true',
+              'FLUX_EMAIL_BACKEND': 'django.core.mail.backends.locmem.EmailBackend',
+              'FLUX_FROM_EMAIL': 'custom@example.com'},
+             'django.core.mail.backends.locmem.EmailBackend', 'custom@example.com'),
+        ]
+        for overrides, backend, sender in cases:
+            with self.subTest(overrides=overrides):
+                result = self.load_settings(
+                    overrides, module='inventory_system.settings',
+                    code=(f'assert settings.EMAIL_BACKEND == {backend!r}\n'
+                          f'assert settings.DEFAULT_FROM_EMAIL == {sender!r}\n'),
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)

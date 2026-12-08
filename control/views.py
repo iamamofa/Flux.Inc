@@ -550,6 +550,11 @@ def request_password_reset(request, pk):
             use_https=request.is_secure(),
             subject_template_name='control/password_reset_subject.txt',
             email_template_name='control/password_reset_email.txt',
+            html_email_template_name='inventory/emails/password_reset.html',
+            extra_email_context={
+                'admin_initiated': True,
+                'reset_url_name': 'control:password_reset_confirm',
+            },
         )
     except Exception:
         messages.error(request, 'Password recovery email delivery failed. No reset was completed.')

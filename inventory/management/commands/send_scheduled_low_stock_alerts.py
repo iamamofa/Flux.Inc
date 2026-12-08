@@ -10,7 +10,6 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from inventory.low_stock import get_low_stock_alerts
-from inventory.email_utils import attach_inline_email_images
 from inventory.models import LowStockEmailDelivery, Project, User, UserProfile
 
 
@@ -180,7 +179,5 @@ class Command(BaseCommand):
             render_to_string('inventory/low_stock_digest_email.html', context),
             'text/html',
         )
-        message.mixed_subtype = 'related'
-        attach_inline_email_images(message, ['Bell.png', 'Logo_Orange.png'])
         if message.send(fail_silently=False) != 1:
             raise RuntimeError('Email backend did not confirm a successful delivery.')

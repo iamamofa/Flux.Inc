@@ -15,7 +15,6 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 import os
 import io
-from email.mime.image import MIMEImage
 import uuid
 from PIL import Image
 from django.conf import settings
@@ -30,9 +29,6 @@ import traceback
 
 
 security_logger = logging.getLogger('django.security')
-
-static_img_path = os.path.join(settings.BASE_DIR, 'static')
-
 
 def generate_short_uuid():
     """Generate a short UUID for model primary keys"""
@@ -128,7 +124,7 @@ def send_approval_email(sender, instance, created, raw=False, **kwargs):
     if raw:
         return
     if instance.is_approved and not getattr(instance, '_approval_email_sent', False):
-        subject = 'Application Approved'
+        subject = 'Your Flux workspace starts here'
         recipient_list = [instance.email]
 
         # Generate prefilled form link
@@ -141,37 +137,22 @@ def send_approval_email(sender, instance, created, raw=False, **kwargs):
             'token': token
         })
 
-        # Render the HTML template as a string
+        context = {
+            'application': instance,
+            'registration_url': f'{settings.SITE_URL}{url}?{params}',
+        }
         html_message = render_to_string(
                 'inventory/approved_mail_template.html',
-                {'url': url, 'params': params, 'site_url': settings.SITE_URL}
+                context,
         )
         msg = EmailMultiAlternatives(
                 subject,
-                html_message,
-                settings.EMAIL_HOST_USER,
+                render_to_string('inventory/emails/approval.txt', context),
+                settings.DEFAULT_FROM_EMAIL,
                 recipient_list
         )
 
-        msg.mixed_subtype = 'related'
         msg.attach_alternative(html_message, "text/html")
-
-        email_images = ["check.png", "Logo_Orange.png", "Logo_White.png",
-                        "facebook2x.png", "instagram2x.png",
-                        "linkedin2x.png", "twitter2x.png"]
-
-        for root, _, files in os.walk(f"{static_img_path}/images/"):
-            for file in files:
-                if file in email_images:
-                    file_path = os.path.join(root, file)
-                    filename = os.path.splitext(file)[0]
-                    try:
-                        with open(file_path, 'rb') as img_file:
-                            img = MIMEImage(img_file.read())
-                            img.add_header('Content-Id', f'<{filename}>')
-                            msg.attach(img)
-                    except Exception as e:
-                        print(f"Failed to attached image {file}: {e}")
         try:
             msg.send()
             instance._approval_email_sent = True

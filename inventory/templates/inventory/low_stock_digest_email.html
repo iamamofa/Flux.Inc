@@ -1,33 +1,11 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Low-stock summary</title>
-</head>
-<body style="margin:0;background:#f5f5f7;color:#1d1d1f;font-family:Arial,sans-serif">
-    <main style="max-width:620px;margin:24px auto;padding:24px;background:#fff;border:1px solid #e5e5e7;border-radius:12px">
-        <p style="margin:0 0 20px;text-align:center">
-            <img src="cid:Logo_Orange" width="92" alt="Flux" style="display:block;width:92px;height:auto;margin:0 auto;border:0">
-        </p>
-        <p style="margin:0 0 16px;text-align:center">
-            <img src="cid:Bell" width="180" alt="Low-stock notification" style="display:block;width:180px;max-width:100%;height:auto;margin:0 auto;border:0">
-        </p>
-        <p style="margin:0 0 8px;color:#b42318;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.08em">Scheduled inventory alert</p>
-        <h1 style="margin:0 0 8px;font-size:24px">Low stock in {{ project.name }}</h1>
-        <p style="margin:0 0 20px;color:#6e6e73">Your {{ scheduled_time }} {{ time_zone }} inventory summary:</p>
-        <ul style="margin:0;padding:0;list-style:none">
-            {% for alert in alerts %}
-            <li style="padding:12px 0;border-top:1px solid #e5e5e7">
-                <strong>{{ alert.name }}</strong>
-                <span style="color:#6e6e73"> · {{ alert.category }} · {{ alert.quantity }} {{ alert.unit }} remaining</span>
-                <span style="display:block;margin-top:4px;color:#6e6e73">Low-stock threshold: {{ alert.threshold }}</span>
-            </li>
-            {% endfor %}
-        </ul>
-        <p style="margin:20px 0 0">
-            <a href="{{ inventory_url }}" style="display:inline-block;padding:11px 16px;border-radius:7px;background:#1267d6;color:#fff;text-decoration:none;font-weight:bold">Open inventory</a>
-        </p>
-    </main>
-</body>
-</html>
+{% extends 'inventory/emails/base.html' %}
+{% block title %}Your inventory briefing{% endblock %}
+{% block preheader %}Your {{ scheduled_time }} {{ time_zone }} low-stock summary.{% endblock %}
+{% block eyebrow %}YOUR INVENTORY BRIEFING{% endblock %}
+{% block heading %}A clearer view.<br><span style="color:#ffad78;">A step ahead.</span>{% endblock %}
+{% block subtitle %}Your {{ scheduled_time }} {{ time_zone }} low-stock summary.{% endblock %}
+{% block category %}Scheduled inventory alerts{% endblock %}
+{% block content %}<p style="margin:0 0 20px;font-size:15px;line-height:1.8;color:#55555f;">Here’s what needs attention in <strong>{{ project.name }}</strong>. A little planning now keeps your research moving.</p>
+{% for alert in alerts %}<div style="padding:18px 0;border-bottom:1px solid #e9e9ed;"><p style="margin:0 0 20px;font-size:15px;line-height:1.8;color:#55555f;"><strong>{{ alert.name }}</strong><br>{{ alert.category }} &middot; <strong style="color:#a93a00;">{{ alert.quantity }} {{ alert.unit }} remaining</strong><br>Low-stock threshold: {{ alert.threshold }}</p>
+</div>{% endfor %}{% include "inventory/emails/action.html" with action_url=inventory_url action_label="Plan your restock" %}
+{% endblock %}

@@ -740,15 +740,11 @@ class ImmediateLowStockEmailTests(TestCase):
             content for content, content_type in mail.outbox[0].alternatives
             if content_type == 'text/html'
         )
-        self.assertIn('src="cid:Bell"', html_body)
+        self.assertIn('BUILT FOR BETTER RESEARCH', html_body)
+        self.assertNotIn('cid:', html_body)
         mime_message = mail.outbox[0].message()
-        self.assertEqual(mime_message.get_content_subtype(), 'related')
-        self.assertTrue(any(
-            part.get('Content-ID') == '<Bell>'
-            and part.get_content_type() == 'image/png'
-            and part.get_content_disposition() == 'inline'
-            for part in mime_message.walk()
-        ))
+        self.assertEqual(mime_message.get_content_subtype(), 'alternative')
+        self.assertFalse(mail.outbox[0].attachments)
 
         still_low_response = self.client.post(
             url, {'retrieve_by': 'Packs', 'amount': 1}
@@ -914,15 +910,11 @@ class ScheduledLowStockEmailTests(TestCase):
             content for content, content_type in mail.outbox[0].alternatives
             if content_type == 'text/html'
         )
-        self.assertIn('src="cid:Bell"', digest_html)
+        self.assertIn('BUILT FOR BETTER RESEARCH', digest_html)
+        self.assertNotIn('cid:', digest_html)
         digest_mime = mail.outbox[0].message()
-        self.assertEqual(digest_mime.get_content_subtype(), 'related')
-        self.assertTrue(any(
-            part.get('Content-ID') == '<Bell>'
-            and part.get_content_type() == 'image/png'
-            and part.get_content_disposition() == 'inline'
-            for part in digest_mime.walk()
-        ))
+        self.assertEqual(digest_mime.get_content_subtype(), 'alternative')
+        self.assertFalse(mail.outbox[0].attachments)
         self.assertEqual(
             LowStockEmailDelivery.objects.filter(
                 recipient=self.manager,

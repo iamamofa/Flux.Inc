@@ -1,0 +1,90 @@
+{% extends "admin/base_site.html" %}
+{% load static i18n %}
+
+{% block title %}Sign in | Flux administration{% endblock %}
+{% block stylesheet %}{% static 'admin/css/flux_admin_login.css' %}?v=1{% endblock %}
+{% block extrastyle %}{{ form.media }}{% endblock %}
+{% block extrahead %}<link rel="icon" href="{% static 'images/Icon.png' %}"><script src="{% static 'admin/js/flux_admin_login.js' %}?v=1" defer></script>{% endblock %}
+{% block responsive %}<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">{% endblock %}
+{% block bodyclass %}login flux-admin-login{% endblock %}
+{% block header %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content_subtitle %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="admin-entry">
+  <aside class="entry-story" aria-labelledby="story-title">
+    <div class="story-brand-row">
+      <a class="entry-wordmark" href="{% url 'home' %}" aria-label="Flux home">FLUX<span>.</span></a>
+      <span class="story-edition">THE ADMIN WORKSPACE <span aria-hidden="true">/</span> 01</span>
+    </div>
+
+    <div class="story-content">
+      <p class="entry-eyebrow"><span class="story-rule" aria-hidden="true"></span> A LITTLE MORE ORDER.</p>
+      <h1 id="story-title">Good research.<br>Great <em>oversight.</em></h1>
+      <p class="story-description">Behind every discovery is a workspace<br class="desktop-break"> that just works. Make yours one of them.</p>
+
+      <div class="workspace-map" aria-hidden="true">
+        <div class="map-caption"><span>ONE CONNECTED WORKSPACE</span><span class="map-cross">+</span></div>
+        <svg class="map-connections" viewBox="0 0 480 250" fill="none">
+          <path d="M108 90H182Q204 90 204 113V125H240M372 94H308Q286 94 286 117V125H240M240 125V205" stroke="#6b6058" stroke-width="1"/>
+          <circle cx="240" cy="125" r="92" stroke="#ffffff" stroke-opacity=".07" stroke-dasharray="3 7"/>
+          <circle cx="240" cy="125" r="65" stroke="#ffffff" stroke-opacity=".05"/>
+          <circle cx="146" cy="90" r="3" fill="#ffab79"/>
+          <circle cx="334" cy="94" r="3" fill="#ffab79"/>
+        </svg>
+        <div class="map-node map-people"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg><span>People</span><span class="node-dot"></span></div>
+        <div class="map-hub">F<span>.</span></div>
+        <div class="map-node map-inventory"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 5v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5"/></svg><span>Inventory</span><span class="node-dot"></span></div>
+        <div class="map-node map-projects"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg><span>Projects</span><span class="node-dot"></span></div>
+        <div class="map-coordinate">FLUX / CONNECTED BY DESIGN</div>
+      </div>
+    </div>
+
+    <div class="story-footer"><span>Less friction. More discovery.</span><span class="story-footer-mark" aria-hidden="true">↗</span></div>
+  </aside>
+
+  <section class="entry-main" aria-labelledby="signin-title">
+    <nav class="entry-topnav" aria-label="Return navigation"><a href="{% url 'home' %}"><span aria-hidden="true">←</span> Back to Flux</a><span>ADMINISTRATION</span></nav>
+    <div class="entry-form-wrap">
+      <div class="entry-access-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></div>
+      <p class="entry-eyebrow form-eyebrow">A CLEARER VIEW STARTS HERE</p>
+      <h2 id="signin-title">Welcome back<span>.</span></h2>
+      <p class="entry-intro">Your people, projects, and inventory.<br>Everything in good hands.</p>
+
+      {% if form.errors %}
+      <div class="entry-error" role="alert" id="login-errors" tabindex="-1">
+        <strong>Let’s try that again.</strong>
+        {% if form.non_field_errors %}{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}{% else %}<p>Please check the highlighted fields below.</p>{% endif %}
+      </div>
+      {% endif %}
+      {% if user.is_authenticated %}
+      <div class="entry-error" role="alert"><strong>Staff access is required.</strong><p>You’re signed in as {{ user.get_username }}. Use an authorized staff account to continue.</p></div>
+      {% endif %}
+
+      <form action="{{ app_path }}" method="post" id="login-form">
+        {% csrf_token %}
+        <div class="entry-field{% if form.username.errors %} has-error{% endif %}">
+          <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="field-errors" id="username-errors">{{ form.username.errors }}</div>{% endif %}
+        </div>
+        <div class="entry-field{% if form.password.errors %} has-error{% endif %}">
+          <div class="entry-label-row"><label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label><a href="{% url 'password_reset' %}">Forgot password?</a></div>
+          <div class="password-input-wrap">{{ form.password }}<button class="password-toggle" type="button" aria-controls="{{ form.password.id_for_label }}" aria-label="Show password" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m3 3 18 18"/></svg></button></div>
+          <p class="caps-lock-note" role="status" hidden>Caps Lock is on.</p>
+          {% if form.password.errors %}<div class="field-errors" id="password-errors">{{ form.password.errors }}</div>{% endif %}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="entry-submit" type="submit"><span>Enter administration</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        <p class="staff-access-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg>For authorized Flux staff.</p>
+      </form>
+      <div class="researcher-link"><span>Here for your research?</span><a href="{% url 'login' %}">Open researcher sign in <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <footer class="entry-footer"><span>&copy; {% now "Y" %} Flux</span><span>Built for better research.</span></footer>
+  </section>
+</div>
+{% endblock %}

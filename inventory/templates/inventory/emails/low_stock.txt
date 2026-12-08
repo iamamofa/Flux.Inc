@@ -1,0 +1,10 @@
+{% autoescape off %}Low stock in {{ project.name }}
+
+{{ item_type|title }}: {{ item_name }}
+Remaining: {{ quantity }} {{ unit }}
+Low-stock threshold: {{ threshold_value }}
+
+Open inventory: {{ action_url }}
+
+Flux | A little more order. A lot more discovery.
+{% endautoescape %}

@@ -1,0 +1,17 @@
+{% extends 'inventory/emails/base.html' %}
+{% block title %}Your Borrow & Loan update{% endblock %}
+{% block preheader %}{{ event }} · {{ loan.reference }}{% endblock %}
+{% block eyebrow %}BORROW & LOAN{% endblock %}
+{% block heading %}Shared resources.<br><span style="color:#ffad78;">Moving research.</span>{% endblock %}
+{% block subtitle %}{{ event }} · {{ loan.reference }}{% endblock %}
+{% block category %}Borrow & Loan updates{% endblock %}
+{% block content %}<p style="margin:0 0 20px;font-size:15px;line-height:1.8;color:#55555f;">There’s an update to your Borrow &amp; Loan record.</p>
+{% include "inventory/emails/detail.html" with label="UPDATE" value=event %}
+{% include "inventory/emails/detail.html" with label="REFERENCE" value=loan.reference %}
+{% include "inventory/emails/detail.html" with label="ITEM" value=loan.item_name %}
+{% include "inventory/emails/detail.html" with label="CATEGORY" value=loan.offer.item_kind %}
+<p style="margin:0 0 20px;font-size:15px;line-height:1.8;color:#55555f;"><strong>{{ loan.quantity }} pack(s)</strong><br>From: {{ loan.lender_project_name }}<br>To: {{ loan.borrower_project_name }}<br>Return or replacement date: {{ loan.due_date }}</p>
+{% if note %}{% include "inventory/emails/detail.html" with label="MESSAGE" value=note|linebreaksbr %}
+{% endif %}{% if event == 'Approved & issued' or event == 'Return confirmed' %}<p style="margin:0 0 20px;font-size:15px;line-height:1.8;color:#55555f;">A PDF receipt is attached for your records.</p>
+{% endif %}{% include "inventory/emails/action.html" with action_url=receipt_url action_label="Open loan receipt" %}
+{% endblock %}

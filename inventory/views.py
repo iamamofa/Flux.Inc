@@ -2,7 +2,6 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal, InvalidOperation
 import io
 import io
-import html
 import os
 import zipfile
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
@@ -30,7 +29,6 @@ from django.http import FileResponse, JsonResponse, HttpResponse
 from django.template.loader import render_to_string
 from django.core.mail import EmailMultiAlternatives
 from django.conf import settings
-from django.utils.html import strip_tags
 from django.utils.text import get_valid_filename, slugify
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
@@ -54,7 +52,6 @@ from .sample_inventory import (
     csv_literal, prepare_sample, resolve_sample_box, restore_archived_sample,
     sample_export_rows, sample_queryset, save_sample_location, serialize_sample,
 )
-from .email_utils import attach_inline_email_images
 from .forms import (
     UserApplicationForm, ProjectManagerSignUpForm,
     EditorMemberSignUpForm, LoginForm, UserProfileForm, EquipmentForm, NewProjectForm,
@@ -113,33 +110,23 @@ def get_user_projects(user):
 def send_email_notification(subject, template, context, recipient_list):
     """Generic email notification sender"""
     try:
-        html_message = render_to_string(
-            template, {**context, 'site_url': settings.SITE_URL}
-        )
-        text_message = html.unescape(strip_tags(html_message))
-        if context.get('inventory_url'):
-            text_message = (
-                f'{text_message.rstrip()}\n\nOpen inventory: '
-                f'{settings.SITE_URL}{context["inventory_url"]}\n'
-            )
+        email_context = {**context, 'site_url': settings.SITE_URL}
+        if template == 'inventory/non_functional_equipment_email_template.html':
+            path = reverse('equipment_', kwargs={'project_name': context['equipment'].project.name})
+            text_template = 'inventory/emails/equipment.txt'
+        else:
+            path = context.get('inventory_url', '')
+            text_template = 'inventory/emails/low_stock.txt'
+        email_context['action_url'] = f'{settings.SITE_URL}{path}'
+        html_message = render_to_string(template, email_context)
+        text_message = render_to_string(text_template, email_context)
         msg = EmailMultiAlternatives(
             subject,
             text_message,
-            settings.EMAIL_HOST_USER,
+            settings.DEFAULT_FROM_EMAIL,
             recipient_list
         )
         msg.attach_alternative(html_message, "text/html")
-        msg.mixed_subtype = 'related'
-        attach_inline_email_images(msg, [
-            'check.png',
-            'Logo_Orange.png',
-            'Logo_White.png',
-            'Bell.png',
-            'facebook2x.png',
-            'instagram2x.png',
-            'linkedin2x.png',
-            'twitter2x.png',
-        ])
         msg.send()
     except Exception as e:
         security_logger.error(f"Failed to send email: {str(e)}")
@@ -722,15 +709,21 @@ def invite_project_user(request, project_name):
     except IntegrityError:
         return error_response(request, 'A pending invitation already exists for this email.', status=409)
     accept_url = request.build_absolute_uri(reverse('accept_project_invitation', kwargs={'token': invitation.token}))
-    body = render_to_string('inventory/project_invitation_email.txt', {
+    email_context = {
         'project': project, 'invitation': invitation, 'accept_url': accept_url,
         'inviter': request.user,
-    })
+    }
+    body = render_to_string('inventory/project_invitation_email.txt', email_context)
     try:
-        EmailMultiAlternatives(
+        message = EmailMultiAlternatives(
             f'You are invited to join {project.name} on Flux',
             body, settings.DEFAULT_FROM_EMAIL, [email],
-        ).send(fail_silently=True)
+        )
+        message.attach_alternative(
+            render_to_string('inventory/emails/project_invitation.html', email_context),
+            'text/html',
+        )
+        message.send(fail_silently=True)
     except Exception:
         security_logger.exception('Project invitation email failed')
     Log.objects.create(project=project, user=request.user,

@@ -277,6 +277,12 @@ class PortalTests(TestCase):
         self.assertEqual(result.status_code, 302)
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('/control/auth/reset/', mail.outbox[0].body)
+        html, content_type = mail.outbox[0].alternatives[0]
+        self.assertEqual(content_type, 'text/html')
+        self.assertIn('BUILT FOR BETTER RESEARCH', html)
+        self.assertIn('A Flux administrator requested', html)
+        self.assertIn('/control/auth/reset/', html)
+        self.assertNotIn('/reset-password/', html)
         self.assertTrue(AdminAudit.objects.filter(action='user.password_reset_requested').exists())
 
     def test_notification_deduplication(self):
