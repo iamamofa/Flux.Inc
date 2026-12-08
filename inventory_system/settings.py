@@ -81,6 +81,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'inventory.middleware.AccountSessionMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'inventory.middleware.FriendlyErrorMiddleware',
@@ -228,6 +229,7 @@ AUTHENTICATION_BACKENDS = [
     'inventory_system.backends.EmailBackend',
 ]
 LOGIN_URL = '/login/'
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
 # Secure production defaults. Proxy trust is opt-in as deployments differ.
 SESSION_COOKIE_SECURE = not DEBUG

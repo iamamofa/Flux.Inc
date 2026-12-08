@@ -61,6 +61,7 @@ from .registration_views import registration_email_gate
 from .registration_verification import (
     SESSION_KEY, consume_registration_verification, get_verified_registration,
 )
+from .account_sessions import active_account_sessions, revoke_account_session, revoke_other_account_sessions
 
 from .tasks import scan_file_for_viruses
 from .utils.validation import handle_validation_error
@@ -425,7 +426,21 @@ def project_settings(request, project_name):
 
     if request.method == 'POST':
         action = request.POST.get('notification_action')
-        if action == 'profile':
+        if action == 'revoke_session':
+            current = revoke_account_session(request, request.POST.get('session_id', ''))
+            if current is None:
+                return error_response(request, 'This session could not be found.', status=404)
+            if current:
+                logout(request)
+                messages.success(request, 'You signed out of this device.')
+                return redirect('login')
+            messages.success(request, 'That session has been signed out across all Flux projects.')
+            return redirect(reverse('project_settings', kwargs={'project_name': project.name}) + '#password-security')
+        elif action == 'revoke_other_sessions':
+            count = revoke_other_account_sessions(request)
+            messages.success(request, f'Signed out {count} other session(s). This device is still signed in.')
+            return redirect(reverse('project_settings', kwargs={'project_name': project.name}) + '#password-security')
+        elif action == 'profile':
             profile_form = UserProfileForm(
                 request.POST,
                 request.FILES,
@@ -499,11 +514,21 @@ def project_settings(request, project_name):
             25,
         ).get_page(request.GET.get('login_page'))
 
+    sessions = active_account_sessions(request)
+    try:
+        ZoneInfo(profile.time_zone)
+        sessions_time_zone = profile.time_zone
+    except (ZoneInfoNotFoundError, ValueError):
+        sessions_time_zone = 'UTC'
+
     return render(request, 'inventory/settings.html', {
         'project': project,
         'projects': get_user_projects(request.user),
         'profile': profile,
         'profile_form': profile_form,
+        'account_sessions': sessions,
+        'other_session_count': sum(not row['is_current'] for row in sessions),
+        'sessions_time_zone': sessions_time_zone,
         'is_project_manager': project.project_manager_id == request.user.id,
         'can_view_login_history': can_view_login_history,
         'login_events_page': login_events_page,

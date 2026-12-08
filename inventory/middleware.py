@@ -3,10 +3,39 @@ import uuid
 import time
 import logging
 import json
+from django.db import DatabaseError
 
 from .errors import ERROR_CONTENT, TEAM_ACTIONS, render_error_page, wants_html_error
+from .account_sessions import track_account_session
 
 security_logger = logging.getLogger('django.security')
+
+
+class AccountSessionMiddleware:
+    """Track the authenticated browser, including sessions predating this feature."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        previous_key = None
+        if request.user.is_authenticated:
+            self.track(request)
+            previous_key = request.session.session_key
+        response = self.get_response(request)
+        # login() and password changes may rotate the key during the view.
+        if request.user.is_authenticated and request.session.session_key != previous_key:
+            self.track(request)
+        return response
+
+    @staticmethod
+    def track(request):
+        try:
+            track_account_session(request)
+        except DatabaseError:
+            # A concurrent sign-out can remove the backing session during this
+            # request. Django authentication remains the authority for access.
+            security_logger.warning('Session metadata could not be updated')
 
 
 class FriendlyErrorMiddleware:

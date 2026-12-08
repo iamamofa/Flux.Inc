@@ -318,6 +318,19 @@ class LoginEmailNotification(models.Model):
         ]
 
 
+class AccountSession(models.Model):
+    """Private metadata for a real, server-side Django authentication session."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='account_sessions')
+    session = models.OneToOneField('sessions.Session', on_delete=models.CASCADE, related_name='flux_account_session')
+    first_seen_at = models.DateTimeField(null=True, blank=True)
+    last_seen_at = models.DateTimeField(null=True, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    device_label = models.CharField(max_length=120, default='Browser details not recorded')
+    device_type = models.CharField(max_length=20, default='Unknown')
+
+
 @receiver(user_logged_in)
 def record_project_login(sender, request, user, **kwargs):
     """Record a successful login for each project associated with the user."""

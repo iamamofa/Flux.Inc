@@ -1,0 +1,44 @@
+{% load tz %}
+<div class="flux-session-panel" aria-labelledby="activeSessionsTitle">
+    <div class="flux-session-heading">
+        <div><p class="flux-session-eyebrow">YOUR ACCOUNT. YOUR CONTROL.</p><h3 id="activeSessionsTitle">Where you’re signed in<span class="flux-session-count">{{ account_sessions|length }}</span></h3><p>Keep the devices you know. Sign out the ones you don’t.</p></div>
+        <a class="flux-session-refresh" href="{% url 'project_settings' project_name=project.name %}#password-security" aria-label="Refresh your signed-in sessions"><span aria-hidden="true">↻</span> Refresh</a>
+    </div>
+    <div class="flux-session-scope"><span aria-hidden="true">↗</span><p>These are <strong>your personal sessions</strong>, across all your Flux projects. Only you can see this list.</p></div>
+    <ul class="flux-session-list" aria-label="Your signed-in sessions">
+    {% timezone sessions_time_zone %}
+    {% for session in account_sessions %}
+        <li class="flux-session-card{% if session.is_current %} flux-session-current{% endif %}" data-account-session="{{ session.id }}">
+            <div class="flux-session-device" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{% if session.device_type == 'Mobile' %}<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/>{% elif session.device_type == 'Tablet' %}<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M11 18h2"/>{% else %}<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>{% endif %}</svg></div>
+            <div class="flux-session-body">
+                <div class="flux-session-identity"><strong>{{ session.device_label }}</strong>{% if session.is_current %}<span class="flux-session-this">This device</span>{% endif %}</div>
+                <p class="flux-session-activity">{% if session.is_current %}<span class="flux-session-dot" aria-hidden="true"></span> You’re using this session now{% elif session.recent %}<span class="flux-session-dot" aria-hidden="true"></span> Active recently{% elif session.last_seen_at %}Last active {{ session.last_seen_at|timesince }} ago{% else %}Existing sign-in · activity not recorded yet{% endif %}</p>
+                <dl class="flux-session-details">
+                    <div><dt>Connection IP</dt><dd>{{ session.ip_address|default:'Not yet recorded' }}</dd></div>
+                    <div><dt>First seen</dt><dd>{% if session.first_seen_at %}<time datetime="{{ session.first_seen_at|date:'c' }}">{{ session.first_seen_at|date:'M j, Y · H:i' }}</time>{% else %}Before session tracking{% endif %}</dd></div>
+                    {% if session.last_seen_at %}<div><dt>Last activity</dt><dd><time datetime="{{ session.last_seen_at|date:'c' }}">{{ session.last_seen_at|date:'M j, Y · H:i' }}</time></dd></div>{% endif %}
+                    <div><dt>Session expires</dt><dd>{{ session.expires_at|date:'M j, Y' }}</dd></div>
+                </dl>
+                {% if not session.last_seen_at %}<p class="flux-session-legacy">Device details will appear when this browser next visits Flux.</p>{% endif %}
+            </div>
+            <form method="post" class="flux-session-revoke" data-session-confirm data-session-current="{{ session.is_current|yesno:'true,false' }}" data-session-label="{{ session.device_label }} · {{ session.ip_address|default:'Unrecorded network' }}">
+                {% csrf_token %}<input type="hidden" name="notification_action" value="revoke_session"><input type="hidden" name="session_id" value="{{ session.id }}">
+                <button type="submit" class="flux-session-signout" aria-label="Sign out {{ session.device_label }}{% if session.is_current %}, this device{% endif %}">Sign out <span aria-hidden="true">↗</span></button>
+            </form>
+        </li>
+    {% empty %}
+        <li class="flux-session-empty">Your session list will appear after your next request. <a href="{% url 'project_settings' project_name=project.name %}#password-security">Refresh sessions</a>.</li>
+    {% endfor %}
+    {% endtimezone %}
+    </ul>
+    <div class="flux-session-footer">
+        <div><strong>A fresh start for your account.</strong><p>Sign out everywhere else while keeping this device connected.</p></div>
+        <form method="post" data-session-confirm data-session-all="true">{% csrf_token %}<input type="hidden" name="notification_action" value="revoke_other_sessions"><button type="submit" class="flux-session-all"{% if not other_session_count %} disabled{% endif %}>Sign out other sessions <span aria-hidden="true">→</span></button></form>
+    </div>
+    <p class="flux-session-caption">Times shown in {{ sessions_time_zone }}. Activity refreshes when a device uses Flux. Browser details are estimates; an IP may belong to a shared network or VPN.</p>
+</div>
+<dialog class="flux-session-dialog" id="session-confirm-dialog" aria-labelledby="sessionDialogTitle" aria-describedby="sessionDialogDescription">
+    <div class="flux-session-dialog-icon" aria-hidden="true">↗</div>
+    <p class="flux-session-eyebrow">YOU’RE IN CONTROL</p><h3 id="sessionDialogTitle">End this session?</h3><p id="sessionDialogDescription"></p>
+    <form method="dialog"><button type="submit" value="cancel" autofocus>Keep signed in</button><button type="submit" value="signout" class="flux-session-confirm-button">Sign out</button></form>
+</dialog>

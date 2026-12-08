@@ -5,6 +5,7 @@
 {% block page_class %}settings-page{% endblock %}
 
 {% block filters %}{% endblock %}
+{% block inventory_styles %}<link rel="stylesheet" href="{% static 'css/flux_sessions.css' %}?v=1">{% endblock %}
 
 {% block content %}
 <div class="flux-settings" aria-labelledby="settingsTitle">
@@ -243,7 +244,7 @@
         <div class="flux-settings-info-grid"><div><h3>Account password</h3><p>Update the password you use to sign in to all your Flux projects.</p></div></div>
         <a class="flux-settings-action" href="{% url 'change_password' %}">Change password <span aria-hidden="true">→</span></a>
         {% if can_view_login_history %}<p class="flux-settings-help">Review your team’s sign-ins in <a href="#team-login-history">Team Login History</a>.</p>{% endif %}
-        <p class="flux-settings-help">Two-factor authentication and active-session management are not currently available.</p>
+        {% include 'inventory/partials/account_sessions.html' %}
     </section>
 
     {% if can_view_login_history %}
@@ -332,4 +333,5 @@
 
 {% block inventory_scripts %}
 <script src="{% static 'js/settings.js' %}" defer></script>
+<script src="{% static 'js/flux_sessions.js' %}?v=1" defer></script>
 {% endblock %}

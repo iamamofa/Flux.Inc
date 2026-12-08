@@ -354,6 +354,7 @@
     <script src="{% static 'js/flux_preferences.js' %}?v=2" defer></script>
     <title>Flux - {% block title %}{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/flux_pages.css' %}?v=2">
+    {% block inventory_styles %}{% endblock %}
     <script src="{% static 'js/flux_pages.js' %}" defer></script>
     <script src="{% static 'js/inventory_actions.js' %}?v=1" defer></script>
 </head>
