@@ -287,6 +287,66 @@ Weekly AI dashboard upgrades → Run workflow** to start the first upgrade.
 
 ## Configuration
 
+### Notification preferences and previews
+
+**Settings → Notifications** includes a live local clock, a device time-zone
+shortcut, a visual briefing schedule, and three optional time presets. Selections
+are marked as unsaved until the corresponding **Save** button is used. Time zone
+is personal and applies across projects; briefing times are shared by the project
+and can be changed by its manager or editors. The two briefing times must differ.
+Invalid entries stay on the Notifications section with the entered values and
+field errors; successful saves also return to this section.
+
+**Send me a preview** sends the current user's saved setup to the email address on
+that account, using the configured mail backend. It ignores recipient addresses
+or draft schedule values supplied by the browser, requires a CSRF-protected POST,
+and is limited to one request per minute per user in the configured Django cache.
+Use a shared cache for a consistent limit across multiple web workers. Local
+console/file/memory backends are identified as preview environments rather than
+inbox delivery. A configured mail service is not a guarantee of inbox arrival;
+the preview lets users check delivery without sending to their project team.
+
+The panel shows the user's three most recent project briefing records. New
+records distinguish successful sends from summaries skipped after stock
+recovered. Earlier completed records are shown as **Processed**, since their
+previous data cannot establish whether an email was sent. Pending, retrying, and
+exhausted attempts have separate statuses; SMTP errors are not exposed to users.
+Migration `0014_low_stock_delivery_outcome` adds this distinction and is applied
+locally. Deployments must apply it before running updated mail commands.
+
+Briefing dispatch continues to use the scheduled `send_scheduled_low_stock_alerts`
+command documented below; the settings page does not create a deployment job.
+Immediate stock alerts and sign-in receipts continue to trigger from their
+respective events. Sign-in security alerts are always enabled.
+
+### Personal signed-in sessions
+
+Open **Settings → Password & Security → Where you’re signed in** to see the
+account’s current browser and other authenticated sessions across all Flux
+projects. The panel shows browser/device estimates, connection IP, first recorded
+activity, last activity, and session expiry. The current browser is highlighted.
+Use **Sign out** on a session or **Sign out other sessions** to keep the current
+browser connected while ending the others. A confirmation dialog explains each
+action, and the controls also work without JavaScript.
+
+Session lists and revocation are account-owned: project managers cannot inspect
+or terminate other team members’ sessions through this panel. Mutations require
+authenticated, CSRF-protected POST requests. The page uses opaque record IDs and
+does not expose authentication cookies or session keys. Revocation deletes the
+real server session, so that browser must sign in again on its next request;
+requests already in progress may finish.
+
+`AccountSessionMiddleware` records metadata around authentication and refreshes
+activity at most once per minute (or when connection/device details change).
+Expired sessions and sessions invalidated by a password change are excluded.
+Normal logout and session cleanup remove the associated metadata. The application
+uses Django’s database-backed session engine.
+
+Apply migration `0013_account_sessions` before starting the updated application.
+It indexes existing authenticated sessions so older browsers can also be signed
+out. Their browser, IP, and activity are shown as unknown until that browser next
+uses Flux; old device details are not inferred from login history.
+
 ### Sign-in email receipts
 
 Every successful Django sign-in queues one account security email, including

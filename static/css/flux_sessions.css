@@ -4,7 +4,8 @@
 .flux-session-panel .flux-session-heading h3 { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 19px; letter-spacing: -.5px; color: #263126; }
 .flux-session-count { display: inline-grid; place-items: center; min-width: 25px; height: 25px; border-radius: 8px; background: #f1eee7; color: #89603a; font-size: 11px; font-weight: 600; letter-spacing: 0; padding-inline: 6px; }
 .flux-session-panel .flux-session-heading p:not(.flux-session-eyebrow) { margin: 9px 0 0; color: #7c8075; font-size: 12px; line-height: 1.7; }
-.flux-session-refresh { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #676e60; text-decoration: none; padding: 8px 10px; border: 1px solid #e3e5dc; border-radius: 7px; white-space: nowrap; }
+.flux-session-refresh-form { margin: 0; }
+.flux-session-refresh { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #676e60; text-decoration: none; padding: 8px 10px; border: 1px solid #e3e5dc; border-radius: 7px; white-space: nowrap; background: #fff; cursor: pointer; }
 .flux-session-refresh:hover { background: #f6f7f2; color: #a34e23; }
 .flux-session-refresh > span { font-size: 17px; line-height: 1; }
 .flux-session-scope { display: flex; align-items: flex-start; gap: 10px; margin: 20px 0; padding: 13px 16px; border: 1px solid #e7e6de; border-radius: 9px; background: #faf9f5; }

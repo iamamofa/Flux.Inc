@@ -1,0 +1,18 @@
+{% autoescape off %}FLUX | YOUR NOTIFICATION PREVIEW
+
+Hi {{ name }},
+
+Here is a preview of your saved notification setup for {{ project.name }}.
+
+Your time zone: {{ time_zone }}
+Morning briefing: {{ morning_time|time:'H:i' }}
+Evening briefing: {{ evening_time|time:'H:i' }}
+Items below threshold right now: {{ stock_count }}
+
+Scheduled briefings are sent only when stock needs attention. Each recipient's briefings use their own saved time zone.
+You also receive immediate stock alerts and a security receipt after each successful sign-in.
+
+Review your notifications: {{ settings_url }}
+
+Flux | A little more order. A lot more discovery.
+{% endautoescape %}

@@ -1,0 +1,16 @@
+{% extends 'inventory/emails/base.html' %}
+{% block title %}Your Flux notification preview{% endblock %}
+{% block preheader %}A preview of your saved briefing times and organization workspace updates.{% endblock %}
+{% block eyebrow %}THIS IS YOUR NOTIFICATION PREVIEW{% endblock %}
+{% block heading %}A little less noise.<br><span style="color:#ffad78;">A clearer day.</span>{% endblock %}
+{% block subtitle %}Your inbox. In step with your research.{% endblock %}
+{% block category %}Notification preview{% endblock %}
+{% block content %}
+<p style="margin:0 0 18px;font-size:16px;line-height:1.7;color:#1d1d1f;">Hi {{ name }},</p>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.8;color:#55555f;">Here’s a preview of the notification setup for <strong>{{ project.name }}</strong>.</p>
+{% include 'inventory/emails/detail.html' with label='YOUR TIME ZONE' value=time_zone %}
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f7f7f9;border-radius:10px;table-layout:fixed;"><tr><td style="padding:20px;border-right:1px solid #e4e4e9;"><p style="margin:0 0 8px;font-size:11px;color:#64646d;">MORNING OUTLOOK</p><strong style="font-size:26px;color:#a34e23;">{{ morning_time|time:'H:i' }}</strong></td><td style="padding:20px;"><p style="margin:0 0 8px;font-size:11px;color:#64646d;">EVENING WRAP-UP</p><strong style="font-size:26px;color:#a34e23;">{{ evening_time|time:'H:i' }}</strong></td></tr></table>
+<p style="margin:24px 0 18px;font-size:14px;line-height:1.8;color:#55555f;">{% if stock_count %}There {{ stock_count|pluralize:'is,are' }} currently <strong>{{ stock_count }} item{{ stock_count|pluralize }} below threshold</strong> in this project.{% else %}Your stock is looking healthy. There are no items below threshold right now.{% endif %} Scheduled summaries are sent only when stock needs attention.</p>
+<p style="margin:0;font-size:13px;line-height:1.8;color:#64646d;">Your account also receives immediate stock alerts and a security receipt after each successful sign-in.</p>
+{% include 'inventory/emails/action.html' with action_url=settings_url action_label='Review my notifications' %}
+{% endblock %}

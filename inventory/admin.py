@@ -335,8 +335,9 @@ class LowStockEmailDeliveryAdmin(admin.ModelAdmin):
         'attempt_count',
         'last_attempt_at',
         'sent_at',
+        'outcome',
     )
-    list_filter = ('scheduled_date', 'scheduled_time', 'sent_at')
+    list_filter = ('scheduled_date', 'scheduled_time', 'sent_at', 'outcome')
     search_fields = ('project__name', 'recipient__username', 'recipient__email', 'last_error')
     readonly_fields = (
         'project',
@@ -347,6 +348,7 @@ class LowStockEmailDeliveryAdmin(admin.ModelAdmin):
         'last_attempt_at',
         'sent_at',
         'last_error',
+        'outcome',
     )
     date_hierarchy = 'scheduled_date'
     list_select_related = ('project', 'recipient')

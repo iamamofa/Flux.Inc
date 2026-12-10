@@ -375,6 +375,10 @@ class LowStockEmailDelivery(models.Model):
     attempt_count = models.PositiveSmallIntegerField(default=0)
     last_attempt_at = models.DateTimeField(null=True, blank=True)
     sent_at = models.DateTimeField(null=True, blank=True)
+    outcome = models.CharField(max_length=12, default='pending', choices=(
+        ('pending', 'Pending'), ('sent', 'Sent'), ('skipped', 'Stock recovered'),
+        ('processed', 'Previously processed'),
+    ))
     last_error = models.TextField(blank=True)
 
     class Meta:

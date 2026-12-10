@@ -106,8 +106,9 @@ class Command(BaseCommand):
             alerts = get_low_stock_alerts(delivery.project)
             if not alerts:
                 delivery.sent_at = now
+                delivery.outcome = 'skipped'
                 delivery.last_error = ''
-                delivery.save(update_fields=['sent_at', 'last_error'])
+                delivery.save(update_fields=['sent_at', 'outcome', 'last_error'])
                 continue
 
             try:
@@ -123,8 +124,9 @@ class Command(BaseCommand):
                 continue
 
             delivery.sent_at = now
+            delivery.outcome = 'sent'
             delivery.last_error = ''
-            delivery.save(update_fields=['sent_at', 'last_error'])
+            delivery.save(update_fields=['sent_at', 'outcome', 'last_error'])
             sent_count += 1
         return sent_count, failed_count
 

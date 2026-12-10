@@ -47,6 +47,7 @@ class AccountSessionTests(TestCase):
         outsider = self.browser(user=self.other, ip='198.51.100.99')
         response = current.get(self.url, HTTP_USER_AGENT=self.desktop, REMOTE_ADDR='203.0.113.42')
         self.assertEqual(response.status_code, 200)
+        self.assertIn('no-store', response['Cache-Control'])
         self.assertEqual(len(response.context['account_sessions']), 2)
         self.assertEqual(response.context['other_session_count'], 1)
         self.assertTrue(response.context['account_sessions'][0]['is_current'])

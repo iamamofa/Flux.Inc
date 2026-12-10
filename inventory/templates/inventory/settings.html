@@ -5,7 +5,7 @@
 {% block page_class %}settings-page{% endblock %}
 
 {% block filters %}{% endblock %}
-{% block inventory_styles %}<link rel="stylesheet" href="{% static 'css/flux_sessions.css' %}?v=1">{% endblock %}
+{% block inventory_styles %}<link rel="stylesheet" href="{% static 'css/flux_sessions.css' %}?v=1"><link rel="stylesheet" href="{% static 'css/flux_notifications.css' %}?v=1">{% endblock %}
 
 {% block content %}
 <div class="flux-settings" aria-labelledby="settingsTitle">
@@ -81,7 +81,7 @@
         </a>
     </nav>
 
-    <div class="flux-settings-content" data-settings-content {% if profile_form.errors %}data-profile-errors{% endif %}>
+    <div class="flux-settings-content" data-settings-content {% if notification_errors %}data-settings-default="notifications"{% endif %} {% if profile_form.errors %}data-profile-errors{% endif %}>
     <section class="flux-settings-section" id="profile" aria-labelledby="profileTitle">
         <div class="flux-settings-section-heading"><h2 id="profileTitle">Your Profile</h2><span class="flux-settings-badge">Personal</span></div>
         <p>Manage the account information and short introduction shown to your project team.</p>
@@ -191,51 +191,7 @@
     </section>
 
     <section class="flux-settings-section" id="notifications" aria-labelledby="notificationsTitle">
-        <h2 id="notificationsTitle">Notifications</h2>
-        <p>Choose when low-stock summaries reach you. Summaries are sent twice daily, only when this project has items below their stock thresholds.</p>
-        {% if email_alerts_configured %}
-        <p class="flux-settings-status">Email delivery is configured.</p>
-        {% else %}
-        <p class="flux-settings-warning">Email delivery isn’t configured yet. Contact your system administrator to enable inventory emails.</p>
-        {% endif %}
-
-        <form class="flux-settings-form" method="post">
-            {% csrf_token %}
-            <input type="hidden" name="notification_action" value="timezone">
-            <div class="flux-settings-section-heading"><label for="notificationTimeZone">Your time zone</label><span class="flux-settings-badge">Personal</span></div>
-            <div class="flux-settings-inline-form">
-                <select id="notificationTimeZone" name="time_zone" required>
-                    {% for time_zone in time_zones %}
-                    <option value="{{ time_zone }}" {% if profile.time_zone == time_zone %}selected{% endif %}>{{ time_zone }}</option>
-                    {% endfor %}
-                </select>
-                <button type="submit" class="flux-settings-submit">Save time zone</button>
-            </div>
-            <p class="flux-settings-help">This setting controls when scheduled low-stock emails arrive for your account.</p>
-        </form>
-
-        <form class="flux-settings-form" method="post">
-            {% csrf_token %}
-            <input type="hidden" name="notification_action" value="schedule">
-            <div class="flux-settings-section-heading"><h3>Project email schedule</h3><span class="flux-settings-badge">{% if can_manage_alert_schedule %}Project{% else %}View only{% endif %}</span></div>
-            <p class="flux-settings-help">Times are interpreted in each recipient’s time zone. Emails are sent only when the project has low-stock items.</p>
-            <div class="flux-settings-schedule">
-                <div>
-                    <label for="morningTime">Morning email</label>
-                    <input type="time" id="morningTime" name="morning_time" value="{{ project.low_stock_morning_time|time:'H:i' }}" required {% if not can_manage_alert_schedule %}disabled{% endif %}>
-                </div>
-                <div>
-                    <label for="eveningTime">Evening email</label>
-                    <input type="time" id="eveningTime" name="evening_time" value="{{ project.low_stock_evening_time|time:'H:i' }}" required {% if not can_manage_alert_schedule %}disabled{% endif %}>
-                </div>
-            </div>
-            {% if can_manage_alert_schedule %}
-            <button type="submit" class="flux-settings-submit">Save email times</button>
-            {% else %}
-            <p class="flux-settings-help">Only the project manager or an editor can change project email times.</p>
-            {% endif %}
-        </form>
-        <p class="flux-settings-help">Existing immediate low-stock emails are unchanged. Scheduled summaries supplement those alerts.</p>
+        {% include 'inventory/partials/notification_settings.html' %}
     </section>
 
     <section class="flux-settings-section" id="password-security" aria-labelledby="securityTitle">
@@ -334,4 +290,5 @@
 {% block inventory_scripts %}
 <script src="{% static 'js/settings.js' %}" defer></script>
 <script src="{% static 'js/flux_sessions.js' %}?v=1" defer></script>
+<script src="{% static 'js/flux_notifications.js' %}?v=1" defer></script>
 {% endblock %}

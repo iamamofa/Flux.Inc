@@ -423,7 +423,7 @@ class ProjectSettingsAccessTests(TestCase):
             'evening_time': '18:45',
         })
         self.project.refresh_from_db()
-        self.assertRedirects(schedule_response, self.url, fetch_redirect_response=False)
+        self.assertRedirects(schedule_response, self.url + '#notifications', fetch_redirect_response=False)
         self.assertEqual(self.project.low_stock_morning_time, time(7, 15))
         self.assertEqual(self.project.low_stock_evening_time, time(18, 45))
 
@@ -431,7 +431,7 @@ class ProjectSettingsAccessTests(TestCase):
             'notification_action': 'timezone',
             'time_zone': 'America/New_York',
         })
-        self.assertRedirects(timezone_response, self.url, fetch_redirect_response=False)
+        self.assertRedirects(timezone_response, self.url + '#notifications', fetch_redirect_response=False)
         self.assertEqual(
             UserProfile.objects.get(user=self.manager).time_zone,
             'America/New_York',
@@ -455,7 +455,7 @@ class ProjectSettingsAccessTests(TestCase):
             'notification_action': 'timezone',
             'time_zone': 'Europe/London',
         })
-        self.assertRedirects(timezone_response, self.url, fetch_redirect_response=False)
+        self.assertRedirects(timezone_response, self.url + '#notifications', fetch_redirect_response=False)
         self.assertEqual(
             UserProfile.objects.get(user=self.member).time_zone,
             'Europe/London',
@@ -476,7 +476,7 @@ class ProjectSettingsAccessTests(TestCase):
             'evening_time': '18:30',
         })
 
-        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.assertRedirects(response, self.url + '#notifications', fetch_redirect_response=False)
         self.project.refresh_from_db()
         self.assertEqual(self.project.low_stock_morning_time, time(7, 0))
         self.assertEqual(self.project.low_stock_evening_time, time(18, 30))
@@ -489,7 +489,8 @@ class ProjectSettingsAccessTests(TestCase):
             'time_zone': 'Not/A-Timezone',
         })
 
-        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['notification_errors'])
         self.assertEqual(UserProfile.objects.get(user=self.manager).time_zone, 'UTC')
 
     def test_settings_displays_save_confirmation(self):
@@ -513,7 +514,7 @@ class ProjectSettingsAccessTests(TestCase):
             ('alerts@example.invalid', 'test-password', True),
         ):
             with self.subTest(configured=configured, email_user=email_user):
-                with override_settings(EMAIL_HOST_USER=email_user, EMAIL_HOST_PASSWORD=password):
+                with override_settings(EMAIL_HOST_USER=email_user, EMAIL_HOST_PASSWORD=password, EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend'):
                     response = self.client.get(self.url)
 
                 self.assertEqual(response.context['email_alerts_configured'], configured)
@@ -955,6 +956,7 @@ class ScheduledLowStockEmailTests(TestCase):
         ):
             call_command('send_scheduled_low_stock_alerts')
         self.assertEqual(len(mail.outbox), 3)
+        self.assertEqual(LowStockEmailDelivery.objects.filter(outcome='sent').count(), 3)
         self.assertEqual(
             LowStockEmailDelivery.objects.filter(
                 scheduled_date='2026-10-22',

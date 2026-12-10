@@ -1,0 +1,55 @@
+{% load tz %}
+<div class="flux-notifications" data-notification-settings data-saved-zone="{{ profile.time_zone }}" data-saved-morning="{{ project.low_stock_morning_time|time:'H:i' }}" data-saved-evening="{{ project.low_stock_evening_time|time:'H:i' }}">
+    <div class="flux-settings-section-heading"><h2 id="notificationsTitle">Notifications</h2><span class="flux-settings-badge">Your inbox, your rhythm</span></div>
+    <p class="notify-intro">A little less noise. A clearer day. Keep your research moving with timely stock briefings and account alerts.</p>
+
+    <div class="notify-hero">
+        <div class="notify-hero-heading"><span class="notify-eyebrow">YOUR DAILY BRIEFING</span><span class="notify-hero-badge">Only when stock is low</span></div>
+        <h3>Two moments.<br><em>A step ahead.</em></h3>
+        <div class="notify-timeline"><div><span class="notify-sun" aria-hidden="true">☀</span><span>Morning outlook</span><strong data-morning-preview>{{ project.low_stock_morning_time|time:'H:i' }}</strong></div><span class="notify-timeline-line" aria-hidden="true"></span><div><span class="notify-sun" aria-hidden="true">☾</span><span>Evening wrap-up</span><strong data-evening-preview>{{ project.low_stock_evening_time|time:'H:i' }}</strong></div></div>
+        <div class="notify-hero-footer"><span>In <strong data-zone-preview>{{ profile.time_zone }}</strong></span><span data-notify-preview-state>Saved schedule</span></div>
+    </div>
+
+    <div class="notify-stock-state{% if notification_stock_count %} needs-attention{% endif %}"><span aria-hidden="true">{% if notification_stock_count %}↗{% else %}✓{% endif %}</span><p>{% if notification_stock_count %}<strong>{{ notification_stock_count }} item{{ notification_stock_count|pluralize }} below threshold.</strong> Your briefings will highlight what needs attention.{% else %}<strong>Stock is looking healthy.</strong> No low-stock items right now, so there’s no summary to send.{% endif %}</p><a href="{{ notification_inventory_url }}">Review inventory <span aria-hidden="true">→</span></a></div>
+
+    <div class="notify-mail-service">
+        <div class="notify-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></div>
+        <div><strong>{% if notification_delivery_mode == 'configured' %}<span class="notify-status-dot" aria-hidden="true"></span>Email delivery is configured.{% elif notification_delivery_mode == 'local' %}Inbox delivery is off{% else %}Email setup needs attention{% endif %}</strong><p>{% if notification_delivery_mode == 'configured' %}Send a preview to <span>{{ user.email }}</span> to check your inbox. Uses your saved schedule.{% elif notification_delivery_mode == 'local' %}Emails are set to preview locally. Contact your system administrator to enable inbox delivery.{% else %}Contact your system administrator to enable email delivery.{% endif %}</p></div>
+        <form method="post" data-notification-preview-form>{% csrf_token %}<input type="hidden" name="notification_action" value="send_notification_preview"><button type="submit" class="notify-secondary-button"{% if notification_delivery_mode != 'configured' %} disabled{% endif %}>Send me a preview <span aria-hidden="true">↗</span></button></form>
+    </div>
+
+    <form class="notify-card" method="post" data-notify-zone-form>
+        {% csrf_token %}<input type="hidden" name="notification_action" value="timezone">
+        <div class="notify-card-heading"><div><span class="notify-step">01</span><h3>Your local rhythm</h3></div><span class="flux-settings-badge">Personal</span></div>
+        <p>Your briefings and sign-in times follow this time zone, wherever you work.</p>
+        {% if notification_timezone_form.errors %}<div class="notify-form-errors" id="notificationTimezoneErrors" role="alert" tabindex="-1" data-notification-error>{% for error in notification_timezone_form.time_zone.errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+        <div class="notify-zone-layout"><div class="notify-zone-field"><label for="notificationTimeZone">Your time zone</label>{{ notification_timezone_form.time_zone }}<button type="button" class="notify-device-zone" data-use-device-zone hidden>Use this device’s time zone <span aria-hidden="true">↗</span></button></div><div class="notify-clock"><span>LOCAL TIME NOW</span><strong data-local-clock>—</strong><small data-local-date>{{ profile.time_zone }}</small></div></div>
+        <div class="notify-form-footer"><span class="notify-save-state" data-zone-save-state>Saved preference</span><button type="submit" class="notify-primary-button">Save time zone <span aria-hidden="true">→</span></button></div>
+    </form>
+
+    <form class="notify-card" method="post" data-notify-schedule-form>
+        {% csrf_token %}<input type="hidden" name="notification_action" value="schedule">
+        <div class="notify-card-heading"><div><span class="notify-step">02</span><h3>Plan the project’s briefings</h3></div><span class="flux-settings-badge">{% if can_manage_alert_schedule %}Project{% else %}View only{% endif %}</span></div>
+        <p>One shared schedule, delivered in each recipient’s own time zone.</p>
+        {% if notification_schedule_form.errors %}<div class="notify-form-errors" id="notificationScheduleErrors" role="alert" tabindex="-1" data-notification-error>{% for error in notification_schedule_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}{% for field in notification_schedule_form %}{% for error in field.errors %}<p><strong>{{ field.label }}:</strong> {{ error }}</p>{% endfor %}{% endfor %}</div>{% endif %}
+        <div class="notify-time-fields"><div><span class="notify-time-icon" aria-hidden="true">☀</span><label for="morningTime">Morning briefing</label>{{ notification_schedule_form.morning_time }}<small>A clear view before the day gets going.</small></div><div><span class="notify-time-icon" aria-hidden="true">☾</span><label for="eveningTime">Evening briefing</label>{{ notification_schedule_form.evening_time }}<small>A heads-up before tomorrow’s work.</small></div></div>
+        {% if can_manage_alert_schedule %}
+        <div class="notify-presets" data-schedule-presets hidden><span>Start with a rhythm</span><button type="button" data-morning="05:30" data-evening="17:30">Early start <small>05:30 / 17:30</small></button><button type="button" data-morning="06:00" data-evening="19:00">Lab day <small>06:00 / 19:00</small></button><button type="button" data-morning="09:00" data-evening="20:00">Later start <small>09:00 / 20:00</small></button></div>
+        <div class="notify-form-footer"><span class="notify-save-state" data-schedule-save-state>Saved project schedule</span><button type="submit" class="notify-primary-button">Save briefing times <span aria-hidden="true">→</span></button></div>
+        {% else %}<p class="notify-permission-note">Your project manager or an editor can change these times. You can still choose your own time zone above.</p>{% endif %}
+    </form>
+
+    <div class="notify-channel-heading"><span class="notify-eyebrow">WHAT REACHES YOUR INBOX</span><h3>The right alert, at the right moment.</h3></div>
+    <div class="notify-channels">
+        <div><span class="notify-channel-symbol" aria-hidden="true">↘</span><div><strong>Immediate stock alerts</strong><p>When an item first falls below its threshold.</p></div><span class="notify-channel-badge">Automatic</span></div>
+        <div><span class="notify-channel-symbol" aria-hidden="true">☷</span><div><strong>Low-stock briefings</strong><p>At your two saved times, when stock needs attention.</p></div><span class="notify-channel-badge">Scheduled</span></div>
+        <div><span class="notify-channel-symbol" aria-hidden="true">⌁</span><div><strong>Sign-in security alerts</strong><p>After every successful sign-in to your account.</p><a href="#password-security">Review signed-in sessions <span aria-hidden="true">→</span></a></div><span class="notify-channel-badge notify-always-on">Always on</span></div>
+    </div>
+
+    <div class="notify-history-heading"><h3>Your recent briefings</h3><span>Personal · {{ project.name }}</span></div>
+    <ul class="notify-history">
+    {% timezone sessions_time_zone %}{% for delivery in notification_history %}<li><span class="notify-history-dot {{ delivery.state }}" aria-hidden="true"></span><div><strong>{{ delivery.date|date:'M j' }} <span>· {{ delivery.time|time:'H:i' }} briefing</span></strong><p>{{ delivery.note }}</p>{% if delivery.state == 'sent' %}<small>Sent {{ delivery.sent_at|date:'M j, H:i T' }}</small>{% endif %}</div><span class="notify-history-state {{ delivery.state }}">{{ delivery.label }}</span></li>{% empty %}<li class="notify-history-empty"><span aria-hidden="true">↳</span><div><strong>Your first briefing starts a story.</strong><p>It will appear here once it’s scheduled. No low stock means no summary email.</p></div></li>{% endfor %}{% endtimezone %}
+    </ul>
+    <p class="notify-caption">Briefings are checked at the saved local times. Delivery timing may vary. Immediate stock alerts and account security alerts are sent when their events occur.</p>
+    <span class="notify-sr-only" aria-live="polite" data-notification-live></span>
+</div>

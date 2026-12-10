@@ -56,12 +56,14 @@ from .sample_inventory import (
 from .forms import (
     UserApplicationForm, ProjectManagerSignUpForm,
     EditorMemberSignUpForm, LoginForm, UserProfileForm, EquipmentForm, NewProjectForm,
+    NotificationScheduleForm, NotificationTimeZoneForm,
 )
 from .registration_views import registration_email_gate
 from .registration_verification import (
     SESSION_KEY, consume_registration_verification, get_verified_registration,
 )
 from .account_sessions import active_account_sessions, revoke_account_session, revoke_other_account_sessions
+from .notification_preferences import notification_overview, send_notification_preview
 
 from .tasks import scan_file_for_viruses
 from .utils.validation import handle_validation_error
@@ -406,6 +408,7 @@ def change_password(request):
 
 
 @login_required
+@never_cache
 def project_settings(request, project_name):
     """Show project settings and save supported notification preferences."""
     project = get_object_or_404(Project, name=project_name)
@@ -423,6 +426,11 @@ def project_settings(request, project_name):
     )
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
     profile_form = UserProfileForm(user=request.user, instance=profile)
+    notification_timezone_form = NotificationTimeZoneForm(initial={'time_zone': profile.time_zone})
+    notification_schedule_form = NotificationScheduleForm(initial={
+        'morning_time': project.low_stock_morning_time, 'evening_time': project.low_stock_evening_time,
+    })
+    notifications_url = reverse('project_settings', kwargs={'project_name': project.name}) + '#notifications'
 
     if request.method == 'POST':
         action = request.POST.get('notification_action')
@@ -465,41 +473,51 @@ def project_settings(request, project_name):
                 return render(request, 'inventory/403_page.html', status=403)
             ProjectLoginEvent.objects.filter(project=project).delete()
             messages.success(request, 'This project’s login history was cleared.')
-        elif action == 'timezone':
-            selected_time_zone = request.POST.get('time_zone', '')
+        elif action == 'send_notification_preview':
             try:
-                ZoneInfo(selected_time_zone)
-            except (ZoneInfoNotFoundError, ValueError):
-                messages.error(request, 'Select a valid time zone.')
+                send_notification_preview(request.user, project, profile)
+            except ValidationError as exc:
+                messages.error(request, ' '.join(exc.messages))
             else:
-                profile.time_zone = selected_time_zone
+                messages.success(request, 'Preview sent. Check your inbox and spam folder.')
+            return redirect(notifications_url)
+        elif action == 'timezone':
+            notification_timezone_form = NotificationTimeZoneForm(request.POST)
+            if notification_timezone_form.is_valid():
+                profile.time_zone = notification_timezone_form.cleaned_data['time_zone']
                 profile.save(update_fields=['time_zone'])
                 messages.success(request, 'Your time zone was updated.')
+                return redirect(notifications_url)
+            messages.error(request, 'Select a valid time zone.')
         elif action == 'schedule':
             if not can_manage_alert_schedule:
                 return render(request, 'inventory/403_page.html', status=403)
-            try:
-                morning_time = datetime.strptime(
-                    request.POST.get('morning_time', ''), '%H:%M'
-                ).time()
-                evening_time = datetime.strptime(
-                    request.POST.get('evening_time', ''), '%H:%M'
-                ).time()
-            except ValueError:
-                messages.error(request, 'Enter valid morning and evening times.')
-            else:
-                project.low_stock_morning_time = morning_time
-                project.low_stock_evening_time = evening_time
+            notification_schedule_form = NotificationScheduleForm(request.POST)
+            if notification_schedule_form.is_valid():
+                project.low_stock_morning_time = notification_schedule_form.cleaned_data['morning_time']
+                project.low_stock_evening_time = notification_schedule_form.cleaned_data['evening_time']
                 project.save(update_fields=[
                     'low_stock_morning_time',
                     'low_stock_evening_time',
                 ])
                 messages.success(request, 'Low-stock email times were updated.')
+                return redirect(notifications_url)
+            messages.error(request, 'Check the briefing times below.')
         else:
             messages.error(request, 'Choose a valid notification setting.')
-        if action != 'profile' or profile_form.is_valid():
+        if action not in {'timezone', 'schedule'} and (action != 'profile' or profile_form.is_valid()):
             return redirect('project_settings', project_name=project.name)
 
+    if not can_manage_alert_schedule:
+        for field in notification_schedule_form.fields.values():
+            field.widget.attrs['disabled'] = True
+    if notification_timezone_form.errors:
+        notification_timezone_form.fields['time_zone'].widget.attrs.update({
+            'aria-invalid': 'true', 'aria-describedby': 'notificationTimezoneErrors',
+        })
+    for name, field in notification_schedule_form.fields.items():
+        if notification_schedule_form[name].errors or notification_schedule_form.non_field_errors():
+            field.widget.attrs.update({'aria-invalid': 'true', 'aria-describedby': 'notificationScheduleErrors'})
     can_view_login_history = project.project_manager_id == request.user.id
     login_events_page = None
     if can_view_login_history:
@@ -526,6 +544,10 @@ def project_settings(request, project_name):
         'projects': get_user_projects(request.user),
         'profile': profile,
         'profile_form': profile_form,
+        'notification_timezone_form': notification_timezone_form,
+        'notification_schedule_form': notification_schedule_form,
+        'notification_errors': bool(notification_timezone_form.errors or notification_schedule_form.errors),
+        **notification_overview(request.user, project),
         'account_sessions': sessions,
         'other_session_count': sum(not row['is_current'] for row in sessions),
         'sessions_time_zone': sessions_time_zone,

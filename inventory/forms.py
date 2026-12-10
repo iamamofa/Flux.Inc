@@ -19,6 +19,32 @@ from .registration_verification import require_verified_registration_email
 import random
 import string
 import uuid
+from zoneinfo import available_timezones
+
+
+class NotificationTimeZoneForm(forms.Form):
+    time_zone = forms.ChoiceField(
+        label='Your time zone', choices=[('', 'Choose a time zone')] + [(zone, zone.replace('_', ' ')) for zone in sorted(available_timezones())],
+        error_messages={'invalid_choice': 'Select a valid time zone.'},
+        widget=forms.Select(attrs={'id': 'notificationTimeZone'}),
+    )
+
+
+class NotificationScheduleForm(forms.Form):
+    morning_time = forms.TimeField(
+        label='Morning briefing', input_formats=['%H:%M'],
+        widget=forms.TimeInput(format='%H:%M', attrs={'type': 'time', 'id': 'morningTime'}),
+    )
+    evening_time = forms.TimeField(
+        label='Evening briefing', input_formats=['%H:%M'],
+        widget=forms.TimeInput(format='%H:%M', attrs={'type': 'time', 'id': 'eveningTime'}),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('morning_time') and cleaned.get('morning_time') == cleaned.get('evening_time'):
+            raise ValidationError('Choose two different briefing times so you receive two separate summaries.')
+        return cleaned
 
 
 class RegistrationEmailForm(forms.Form):

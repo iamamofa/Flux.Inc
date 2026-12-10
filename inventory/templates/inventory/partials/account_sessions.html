@@ -2,7 +2,7 @@
 <div class="flux-session-panel" aria-labelledby="activeSessionsTitle">
     <div class="flux-session-heading">
         <div><p class="flux-session-eyebrow">YOUR ACCOUNT. YOUR CONTROL.</p><h3 id="activeSessionsTitle">Where you’re signed in<span class="flux-session-count">{{ account_sessions|length }}</span></h3><p>Keep the devices you know. Sign out the ones you don’t.</p></div>
-        <a class="flux-session-refresh" href="{% url 'project_settings' project_name=project.name %}#password-security" aria-label="Refresh your signed-in sessions"><span aria-hidden="true">↻</span> Refresh</a>
+        <form method="get" action="{% url 'project_settings' project_name=project.name %}#password-security" class="flux-session-refresh-form"><button type="submit" class="flux-session-refresh" aria-label="Refresh your signed-in sessions"><span aria-hidden="true">↻</span> Refresh</button></form>
     </div>
     <div class="flux-session-scope"><span aria-hidden="true">↗</span><p>These are <strong>your personal sessions</strong>, across all your Flux projects. Only you can see this list.</p></div>
     <ul class="flux-session-list" aria-label="Your signed-in sessions">
